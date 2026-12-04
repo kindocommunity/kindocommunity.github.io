@@ -2,274 +2,646 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#081B36">
-  <title>KINDO | Kindness Without Borders</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#081B36">
 
-  <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
+<title>KINDO — Kindness Without Borders</title>
+<meta name="description" content="KINDO is a community initiative inspired by kindness, generosity, cooperation and positive social impact.">
 
-    body {
-      font-family: Arial, Helvetica, sans-serif;
-      background: #F7F9FC;
-      color: #081B36;
-      line-height: 1.7;
-    }
+<style>
+:root {
+  --navy: #081B36;
+  --gold: #F4C542;
+  --green: #55B83F;
+  --white: #F7F9FC;
+  --text: #26364B;
+  --muted: #65748A;
+}
 
-    header {
-      background: #081B36;
-      color: white;
-      padding: 18px 7%;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 15px;
-    }
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  scroll-behavior: smooth;
+}
 
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      color: white;
-      text-decoration: none;
-      font-size: 27px;
-      font-weight: bold;
-      letter-spacing: 2px;
-    }
+body {
+  font-family: Arial, Helvetica, sans-serif;
+  background: var(--white);
+  color: var(--text);
+  line-height: 1.7;
+}
 
-    .brand img {
-      width: 58px;
-      height: 58px;
-      object-fit: contain;
-      border-radius: 8px;
-    }
+a {
+  text-decoration: none;
+}
 
-    nav a {
-      color: white;
-      text-decoration: none;
-      margin-left: 20px;
-      font-size: 14px;
-    }
+header {
+  background: var(--navy);
+  color: white;
+  padding: 15px 7%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 15px;
+}
 
-    nav a:hover {
-      color: #F4C542;
-    }
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: white;
+  font-size: 27px;
+  font-weight: bold;
+  letter-spacing: 2px;
+}
 
-    .hero {
-      background: #081B36;
-      color: white;
-      text-align: center;
-      padding: 85px 20px 100px;
-    }
+.brand img {
+  width: 58px;
+  height: 58px;
+  object-fit: contain;
+  border-radius: 8px;
+}
 
-    .hero h1 {
-      font-size: 48px;
-      color: #F4C542;
-      letter-spacing: 3px;
-      margin-bottom: 10px;
-    }
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+}
 
-    .hero h2 {
-      font-size: 23px;
-      font-weight: normal;
-      margin-bottom: 25px;
-    }
+nav a {
+  color: white;
+  font-size: 14px;
+  transition: color .2s;
+}
 
-    .hero p {
-      max-width: 700px;
-      margin: auto;
-      color: #E3EAF3;
-      font-size: 17px;
-    }
+nav a:hover {
+  color: var(--gold);
+}
 
-    .section {
-      padding: 65px 8%;
-      text-align: center;
-    }
+.hero {
+  background: linear-gradient(145deg, #081B36, #102C50);
+  color: white;
+  text-align: center;
+  padding: 105px 20px 115px;
+}
 
-    .section h2 {
-      color: #081B36;
-      font-size: 29px;
-      margin-bottom: 18px;
-    }
+.hero .eyebrow {
+  color: var(--green);
+  text-transform: uppercase;
+  letter-spacing: 4px;
+  font-size: 13px;
+  font-weight: bold;
+  margin-bottom: 18px;
+}
 
-    .section p {
-      max-width: 780px;
-      margin: auto;
-      color: #4A5568;
-    }
+.hero h1 {
+  color: var(--gold);
+  font-size: clamp(45px, 8vw, 72px);
+  letter-spacing: 6px;
+  line-height: 1.2;
+}
 
-    .values {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 22px;
-      max-width: 1000px;
-      margin: 35px auto 0;
-    }
+.hero h2 {
+  font-size: clamp(20px, 4vw, 27px);
+  font-weight: normal;
+  margin: 15px 0 25px;
+}
 
-    .value-card {
-      background: white;
-      padding: 28px 20px;
-      border-radius: 12px;
-      border-bottom: 4px solid #55B83F;
-      box-shadow: 0 4px 18px rgba(8, 27, 54, 0.07);
-    }
+.hero p {
+  max-width: 720px;
+  margin: auto;
+  color: #DCE5F0;
+  font-size: 17px;
+}
 
-    .value-card h3 {
-      color: #081B36;
-      margin-bottom: 10px;
-    }
+.hero-button {
+  display: inline-block;
+  margin-top: 32px;
+  background: var(--gold);
+  color: var(--navy);
+  padding: 12px 27px;
+  border-radius: 6px;
+  font-weight: bold;
+}
 
-    .coin {
-      background: #EEF3F8;
-    }
+.section {
+  padding: 78px 8%;
+  text-align: center;
+}
 
-    .contact {
-      background: #081B36;
-      color: white;
-    }
+.section h2 {
+  color: var(--navy);
+  font-size: 31px;
+  margin-bottom: 16px;
+}
 
-    .contact h2 {
-      color: #F4C542;
-    }
+.section-intro {
+  max-width: 780px;
+  margin: 0 auto;
+  color: var(--muted);
+}
 
-    .contact p {
-      color: #E3EAF3;
-    }
+.accent {
+  width: 55px;
+  height: 4px;
+  background: var(--green);
+  margin: 0 auto 25px;
+  border-radius: 5px;
+}
 
-    .contact a {
-      color: #F4C542;
-      text-decoration: none;
-      font-weight: bold;
-    }
+.dark-section {
+  background: var(--navy);
+  color: white;
+}
 
-    footer {
-      background: #061326;
-      color: #AEBBCD;
-      text-align: center;
-      padding: 22px 15px;
-      font-size: 13px;
-    }
+.dark-section h2 {
+  color: var(--gold);
+}
 
-    @media (max-width: 600px) {
-      header {
-        justify-content: center;
-      }
+.dark-section .section-intro {
+  color: #DCE5F0;
+}
 
-      nav {
-        text-align: center;
-      }
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 22px;
+  max-width: 1100px;
+  margin: 38px auto 0;
+}
 
-      nav a {
-        display: inline-block;
-        margin: 5px 8px;
-      }
+.card {
+  background: white;
+  padding: 30px 23px;
+  border-radius: 12px;
+  border-bottom: 4px solid var(--green);
+  box-shadow: 0 5px 22px rgba(8,27,54,.07);
+  text-align: left;
+}
 
-      .hero h1 {
-        font-size: 38px;
-      }
+.card h3 {
+  color: var(--navy);
+  margin-bottom: 10px;
+  font-size: 19px;
+}
 
-      .hero h2 {
-        font-size: 19px;
-      }
-    }
-  </style>
+.card p {
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.value-number {
+  color: var(--green);
+  font-size: 13px;
+  font-weight: bold;
+  letter-spacing: 2px;
+  margin-bottom: 12px;
+}
+
+.split {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 35px;
+  max-width: 1000px;
+  margin: 35px auto 0;
+  text-align: left;
+}
+
+.split article {
+  padding: 25px;
+  border-left: 3px solid var(--gold);
+}
+
+.split h3 {
+  color: var(--navy);
+  font-size: 22px;
+  margin-bottom: 12px;
+}
+
+.split p {
+  color: var(--muted);
+}
+
+.coin-box {
+  max-width: 850px;
+  margin: 35px auto 0;
+  padding: 35px;
+  background: white;
+  border-radius: 12px;
+  border: 1px solid #E2E8F0;
+  text-align: left;
+}
+
+.coin-box h3 {
+  color: var(--navy);
+  margin-bottom: 12px;
+  font-size: 22px;
+}
+
+.coin-box p {
+  color: var(--muted);
+  margin-bottom: 12px;
+}
+
+.status {
+  display: inline-block;
+  padding: 5px 12px;
+  background: #EAF5E7;
+  color: #347C27;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: bold;
+  margin-bottom: 15px;
+}
+
+.roadmap {
+  max-width: 780px;
+  margin: 35px auto 0;
+  text-align: left;
+}
+
+.roadmap-item {
+  border-left: 3px solid var(--green);
+  padding: 5px 0 28px 25px;
+  position: relative;
+}
+
+.roadmap-item::before {
+  content: "";
+  position: absolute;
+  left: -8px;
+  top: 10px;
+  width: 13px;
+  height: 13px;
+  background: var(--gold);
+  border-radius: 50%;
+}
+
+.roadmap-item h3 {
+  color: var(--navy);
+  margin-bottom: 5px;
+}
+
+.roadmap-item p {
+  color: var(--muted);
+}
+
+.faq-list {
+  max-width: 850px;
+  margin: 35px auto 0;
+  text-align: left;
+}
+
+.faq-list details {
+  background: white;
+  padding: 20px;
+  margin-bottom: 12px;
+  border-radius: 8px;
+  border: 1px solid #E2E8F0;
+}
+
+.faq-list summary {
+  color: var(--navy);
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.faq-list p {
+  color: var(--muted);
+  padding-top: 12px;
+}
+
+.contact {
+  background: var(--navy);
+  color: white;
+}
+
+.contact h2 {
+  color: var(--gold);
+}
+
+.contact p {
+  color: #DCE5F0;
+}
+
+.contact a {
+  color: var(--gold);
+  font-weight: bold;
+}
+
+footer {
+  background: #061326;
+  color: #AEBBCD;
+  text-align: center;
+  padding: 25px 15px;
+  font-size: 13px;
+}
+
+footer p + p {
+  margin-top: 5px;
+}
+
+@media (max-width: 650px) {
+  header {
+    justify-content: center;
+  }
+
+  nav {
+    justify-content: center;
+    gap: 12px 17px;
+  }
+
+  .hero {
+    padding: 75px 20px 85px;
+  }
+
+  .section {
+    padding: 58px 7%;
+  }
+
+  .coin-box {
+    padding: 24px;
+  }
+}
+</style>
 </head>
 
 <body>
 
-  <header>
-    <a class="brand" href="#">
-      <img
-        src="./64A269D3-5841-4AB2-A23A-33C9F1B1E939.png"
-        alt="KINDO Emblem">
-      <span>KINDO</span>
-    </a>
+<header>
+  <a class="brand" href="#">
+    <img src="./64A269D3-5841-4AB2-A23A-33C9F1B1E939.png"
+         alt="KINDO Emblem">
+    <span>KINDO</span>
+  </a>
 
-    <nav>
-      <a href="#about">About</a>
-      <a href="#vision">Our Vision</a>
-      <a href="#coin">KINDO Coin</a>
-      <a href="#contact">Contact</a>
-    </nav>
-  </header>
+  <nav>
+    <a href="#about">About</a>
+    <a href="#mission">Our Mission</a>
+    <a href="#values">Our Values</a>
+    <a href="#ecosystem">Ecosystem</a>
+    <a href="#roadmap">Roadmap</a>
+    <a href="#contact">Contact</a>
+  </nav>
+</header>
 
-  <section class="hero">
-    <h1>KINDO</h1>
-    <h2>Kindness Without Borders</h2>
+<main>
+
+<section class="hero">
+  <div class="eyebrow">A Community Beyond Borders</div>
+  <h1>KINDO</h1>
+  <h2>Kindness Without Borders</h2>
+  <p>
+    A community inspired by kindness, generosity and cooperation.
+    Bringing people together to build meaningful connections
+    and encourage positive change.
+  </p>
+  <a class="hero-button" href="#about">Discover KINDO</a>
+</section>
+
+<section class="section" id="about">
+  <h2>About KINDO</h2>
+  <div class="accent"></div>
+  <p class="section-intro">
+    KINDO is a community initiative built on a simple belief:
+    kindness can connect people, strengthen communities and
+    cross every border.
+    <br><br>
+    We aim to create a space where generosity, cooperation
+    and shared responsibility become the foundation for
+    meaningful social progress.
+  </p>
+</section>
+
+<section class="section dark-section" id="mission">
+  <h2>Our Mission & Vision</h2>
+  <div class="accent"></div>
+  <p class="section-intro">
+    Our purpose is to encourage a culture of kindness and
+    collective action, where people can contribute to a
+    more caring and connected world.
+  </p>
+</section>
+
+<section class="section" id="values">
+  <h2>Our Core Values</h2>
+  <div class="accent"></div>
+  <p class="section-intro">
+    The principles that guide every part of the KINDO community.
+  </p>
+
+  <div class="cards">
+    <article class="card">
+      <div class="value-number">01</div>
+      <h3>Kindness</h3>
+      <p>
+        Practicing compassion, generosity and respect
+        in our interactions with others.
+      </p>
+    </article>
+
+    <article class="card">
+      <div class="value-number">02</div>
+      <h3>Community</h3>
+      <p>
+        Connecting people and encouraging a sense
+        of belonging and shared purpose.
+      </p>
+    </article>
+
+    <article class="card">
+      <div class="value-number">03</div>
+      <h3>Cooperation</h3>
+      <p>
+        Working together, sharing ideas and supporting
+        meaningful collective efforts.
+      </p>
+    </article>
+
+    <article class="card">
+      <div class="value-number">04</div>
+      <h3>Transparency</h3>
+      <p>
+        Promoting honesty, accountability and clear
+        communication in our activities.
+      </p>
+    </article>
+  </div>
+</section>
+
+<section class="section" id="ecosystem">
+  <h2>The KINDO Ecosystem</h2>
+  <div class="accent"></div>
+  <p class="section-intro">
+    KINDO is designed as a broader community initiative.
+    Its identity and purpose go beyond any single digital asset.
+  </p>
+
+  <div class="split">
+    <article>
+      <h3>Community</h3>
+      <p>
+        A growing network of people who share an interest
+        in kindness, cooperation and positive social impact.
+      </p>
+    </article>
+
+    <article>
+      <h3>Social Impact</h3>
+      <p>
+        A long-term vision to encourage voluntary social
+        initiatives and support meaningful community efforts.
+      </p>
+    </article>
+
+    <article>
+      <h3>Digital Innovation</h3>
+      <p>
+        Exploring responsible digital tools that may help
+        connect participants and support the ecosystem.
+      </p>
+    </article>
+
+    <article>
+      <h3>KINDO Coin</h3>
+      <p>
+        A proposed digital token that is being explored
+        as one possible component of the wider project.
+      </p>
+    </article>
+  </div>
+</section>
+
+<section class="section" id="coin">
+  <h2>KINDO Coin</h2>
+  <div class="accent"></div>
+  <p class="section-intro">
+    Exploring a digital token within a community built
+    around kindness and cooperation.
+  </p>
+
+  <div class="coin-box">
+    <span class="status">Development & Research Stage</span>
+    <h3>A Digital Component of KINDO</h3>
     <p>
-      A community inspired by kindness, generosity and cooperation.
-      Building connections and creating positive change through
-      shared human values.
+      KINDO Coin is being explored as part of the project's
+      wider digital vision. Its design, technical structure,
+      distribution and potential role are still under review.
     </p>
-  </section>
-
-  <section class="section" id="about">
-    <h2>About KINDO</h2>
     <p>
-      KINDO is a community project built around the belief that
-      kindness has no borders. We aim to connect people through
-      generosity, cooperation and meaningful social initiatives.
+      No public launch, financial return or guaranteed utility
+      is being promised at this stage.
     </p>
-  </section>
+  </div>
+</section>
 
-  <section class="section" id="vision">
-    <h2>Our Vision</h2>
-    <p>
-      We envision a world where people support one another,
-      communities grow stronger and acts of kindness create
-      lasting positive impact.
-    </p>
+<section class="section" id="roadmap">
+  <h2>Our Roadmap</h2>
+  <div class="accent"></div>
+  <p class="section-intro">
+    A gradual approach focused on building strong foundations
+    before expanding the project.
+  </p>
 
-    <div class="values">
-      <div class="value-card">
-        <h3>Kindness</h3>
-        <p>Making compassion and generosity part of everyday life.</p>
-      </div>
-
-      <div class="value-card">
-        <h3>Community</h3>
-        <p>Bringing people together around shared human values.</p>
-      </div>
-
-      <div class="value-card">
-        <h3>Cooperation</h3>
-        <p>Working together to build a better and brighter future.</p>
-      </div>
+  <div class="roadmap">
+    <div class="roadmap-item">
+      <h3>01 — Foundation</h3>
+      <p>
+        Establishing the KINDO identity, vision, values
+        and official website.
+      </p>
     </div>
-  </section>
 
-  <section class="section coin" id="coin">
-    <h2>KINDO Coin</h2>
-    <p>
-      KINDO Coin is part of the project's digital community vision.
-      Its development and future plans will be shared transparently.
-      No financial return is promised or guaranteed.
-    </p>
-  </section>
+    <div class="roadmap-item">
+      <h3>02 — Community Development</h3>
+      <p>
+        Building communication channels and introducing
+        the project to interested communities.
+      </p>
+    </div>
 
-  <section class="section contact" id="contact">
-    <h2>Join the KINDO Community</h2>
-    <p>
-      Be part of a community where kindness brings us together.
-    </p>
-    <p style="margin-top: 18px;">
-      Contact:
-      <a href="mailto:kindo.community@gmail.com">
-        kindo.community@gmail.com
-      </a>
-    </p>
-  </section>
+    <div class="roadmap-item">
+      <h3>03 — Technical Research</h3>
+      <p>
+        Researching the digital ecosystem and testing
+        technical ideas in a safe environment.
+      </p>
+    </div>
 
-  <footer>
-    © 2026 KINDO Community. Kindness Without Borders.
-  </footer>
+    <div class="roadmap-item">
+      <h3>04 — Future Initiatives</h3>
+      <p>
+        Exploring transparent, voluntary social initiatives
+        and responsible ways to grow the community.
+      </p>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="faq">
+  <h2>Frequently Asked Questions</h2>
+  <div class="accent"></div>
+
+  <div class="faq-list">
+    <details>
+      <summary>What is KINDO?</summary>
+      <p>
+        KINDO is a community initiative inspired by kindness,
+        generosity and cooperation.
+      </p>
+    </details>
+
+    <details>
+      <summary>Is KINDO only a cryptocurrency?</summary>
+      <p>
+        No. KINDO is a broader community project.
+        A digital token is only one part being explored.
+      </p>
+    </details>
+
+    <details>
+      <summary>Has KINDO Coin launched?</summary>
+      <p>
+        No. The token is still in the research and development
+        stage. No public launch is being announced here.
+      </p>
+    </details>
+
+    <details>
+      <summary>Does KINDO promise financial returns?</summary>
+      <p>
+        No. KINDO does not promise profits or guaranteed
+        financial returns.
+      </p>
+    </details>
+  </div>
+</section>
+
+<section class="section contact" id="contact">
+  <h2>Join the KINDO Community</h2>
+  <div class="accent"></div>
+  <p>
+    Kindness has no borders.
+    Let us build a more connected world together.
+  </p>
+
+  <p style="margin-top:22px;">
+    Contact us:
+    <a href="mailto:kindo.community@gmail.com">
+      kindo.community@gmail.com
+    </a>
+  </p>
+</section>
+
+</main>
+
+<footer>
+  <p>© 2026 KINDO Community. All rights reserved.</p>
+  <p>Kindness Without Borders.</p>
+</footer>
 
 </body>
-</html
+</html>
