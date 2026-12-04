@@ -6,8 +6,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#081B36">
 
-<title>KINDO — Kindness Without Borders</title>
-<meta name="description" content="KINDO is a community initiative inspired by kindness, generosity, cooperation and positive social impact.">
+<title>KINDO | Kindness Without Borders</title>
+<meta name="description" content="KINDO is a global community initiative inspired by kindness, generosity, cooperation and responsible innovation.">
 
 <style>
 :root {
@@ -17,6 +17,7 @@
   --white: #F7F9FC;
   --text: #26364B;
   --muted: #65748A;
+  --light: #EEF3F8;
 }
 
 * {
@@ -30,12 +31,10 @@ body {
   font-family: Arial, Helvetica, sans-serif;
   background: var(--white);
   color: var(--text);
-  line-height: 1.7;
+  line-height: 1.8;
 }
 
-a {
-  text-decoration: none;
-}
+a { text-decoration: none; }
 
 header {
   background: var(--navy);
@@ -68,24 +67,22 @@ header {
 nav {
   display: flex;
   flex-wrap: wrap;
-  gap: 20px;
+  gap: 17px;
 }
 
 nav a {
   color: white;
-  font-size: 14px;
+  font-size: 13px;
   transition: color .2s;
 }
 
-nav a:hover {
-  color: var(--gold);
-}
+nav a:hover { color: var(--gold); }
 
 .hero {
-  background: linear-gradient(145deg, #081B36, #102C50);
+  background: linear-gradient(145deg, #081B36, #153456);
   color: white;
   text-align: center;
-  padding: 105px 20px 115px;
+  padding: 110px 20px 120px;
 }
 
 .hero .eyebrow {
@@ -94,24 +91,24 @@ nav a:hover {
   letter-spacing: 4px;
   font-size: 13px;
   font-weight: bold;
-  margin-bottom: 18px;
+  margin-bottom: 20px;
 }
 
 .hero h1 {
   color: var(--gold);
-  font-size: clamp(45px, 8vw, 72px);
-  letter-spacing: 6px;
+  font-size: clamp(48px, 9vw, 76px);
+  letter-spacing: 7px;
   line-height: 1.2;
 }
 
 .hero h2 {
-  font-size: clamp(20px, 4vw, 27px);
+  font-size: clamp(20px, 4vw, 28px);
   font-weight: normal;
-  margin: 15px 0 25px;
+  margin: 17px 0 25px;
 }
 
 .hero p {
-  max-width: 720px;
+  max-width: 760px;
   margin: auto;
   color: #DCE5F0;
   font-size: 17px;
@@ -122,9 +119,15 @@ nav a:hover {
   margin-top: 32px;
   background: var(--gold);
   color: var(--navy);
-  padding: 12px 27px;
+  padding: 12px 28px;
   border-radius: 6px;
   font-weight: bold;
+  transition: .2s;
+}
+
+.hero-button:hover {
+  background: white;
+  transform: translateY(-2px);
 }
 
 .section {
@@ -135,11 +138,12 @@ nav a:hover {
 .section h2 {
   color: var(--navy);
   font-size: 31px;
-  margin-bottom: 16px;
+  margin-bottom: 12px;
+  line-height: 1.4;
 }
 
 .section-intro {
-  max-width: 780px;
+  max-width: 850px;
   margin: 0 auto;
   color: var(--muted);
 }
@@ -148,7 +152,7 @@ nav a:hover {
   width: 55px;
   height: 4px;
   background: var(--green);
-  margin: 0 auto 25px;
+  margin: 0 auto 28px;
   border-radius: 5px;
 }
 
@@ -157,9 +161,7 @@ nav a:hover {
   color: white;
 }
 
-.dark-section h2 {
-  color: var(--gold);
-}
+.dark-section h2 { color: var(--gold); }
 
 .dark-section .section-intro {
   color: #DCE5F0;
@@ -167,15 +169,15 @@ nav a:hover {
 
 .cards {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
   gap: 22px;
   max-width: 1100px;
-  margin: 38px auto 0;
+  margin: 40px auto 0;
 }
 
 .card {
   background: white;
-  padding: 30px 23px;
+  padding: 30px 25px;
   border-radius: 12px;
   border-bottom: 4px solid var(--green);
   box-shadow: 0 5px 22px rgba(8,27,54,.07);
@@ -184,8 +186,8 @@ nav a:hover {
 
 .card h3 {
   color: var(--navy);
-  margin-bottom: 10px;
-  font-size: 19px;
+  margin-bottom: 12px;
+  font-size: 20px;
 }
 
 .card p {
@@ -193,7 +195,7 @@ nav a:hover {
   font-size: 15px;
 }
 
-.value-number {
+.number {
   color: var(--green);
   font-size: 13px;
   font-weight: bold;
@@ -203,69 +205,87 @@ nav a:hover {
 
 .split {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-  gap: 35px;
-  max-width: 1000px;
-  margin: 35px auto 0;
+  grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+  gap: 25px;
+  max-width: 1050px;
+  margin: 40px auto 0;
   text-align: left;
 }
 
 .split article {
-  padding: 25px;
-  border-left: 3px solid var(--gold);
+  background: white;
+  padding: 28px;
+  border-radius: 10px;
+  border-left: 4px solid var(--gold);
 }
 
 .split h3 {
   color: var(--navy);
-  font-size: 22px;
+  font-size: 21px;
   margin-bottom: 12px;
 }
 
-.split p {
-  color: var(--muted);
+.split p { color: var(--muted); }
+
+.highlight {
+  background: var(--light);
+}
+
+.quote {
+  max-width: 850px;
+  margin: 38px auto 0;
+  padding: 28px;
+  border-left: 4px solid var(--gold);
+  background: white;
+  color: var(--navy);
+  font-size: 20px;
+  font-weight: bold;
+  text-align: left;
+  border-radius: 8px;
 }
 
 .coin-box {
-  max-width: 850px;
-  margin: 35px auto 0;
-  padding: 35px;
+  max-width: 900px;
+  margin: 38px auto 0;
+  padding: 38px;
   background: white;
   border-radius: 12px;
   border: 1px solid #E2E8F0;
+  box-shadow: 0 5px 22px rgba(8,27,54,.05);
   text-align: left;
 }
 
 .coin-box h3 {
   color: var(--navy);
-  margin-bottom: 12px;
-  font-size: 22px;
+  font-size: 23px;
+  margin-bottom: 15px;
 }
 
 .coin-box p {
   color: var(--muted);
-  margin-bottom: 12px;
+  margin-bottom: 14px;
 }
 
 .status {
   display: inline-block;
-  padding: 5px 12px;
+  padding: 5px 13px;
   background: #EAF5E7;
   color: #347C27;
   border-radius: 20px;
   font-size: 12px;
   font-weight: bold;
-  margin-bottom: 15px;
+  margin-bottom: 17px;
 }
 
 .roadmap {
-  max-width: 780px;
-  margin: 35px auto 0;
+  max-width: 820px;
+  margin: 42px auto 0;
   text-align: left;
 }
 
 .roadmap-item {
   border-left: 3px solid var(--green);
-  padding: 5px 0 28px 25px;
+  padding: 3px 0 32px 28px;
   position: relative;
 }
 
@@ -282,24 +302,23 @@ nav a:hover {
 
 .roadmap-item h3 {
   color: var(--navy);
-  margin-bottom: 5px;
+  font-size: 20px;
+  margin-bottom: 7px;
 }
 
-.roadmap-item p {
-  color: var(--muted);
-}
+.roadmap-item p { color: var(--muted); }
 
 .faq-list {
-  max-width: 850px;
-  margin: 35px auto 0;
+  max-width: 900px;
+  margin: 40px auto 0;
   text-align: left;
 }
 
 .faq-list details {
   background: white;
-  padding: 20px;
-  margin-bottom: 12px;
-  border-radius: 8px;
+  padding: 21px 23px;
+  margin-bottom: 13px;
+  border-radius: 9px;
   border: 1px solid #E2E8F0;
 }
 
@@ -309,9 +328,9 @@ nav a:hover {
   cursor: pointer;
 }
 
-.faq-list p {
+.faq-list details p {
   color: var(--muted);
-  padding-top: 12px;
+  padding-top: 13px;
 }
 
 .contact {
@@ -319,12 +338,11 @@ nav a:hover {
   color: white;
 }
 
-.contact h2 {
-  color: var(--gold);
-}
+.contact h2 { color: var(--gold); }
 
 .contact p {
   color: #DCE5F0;
+  margin-top: 10px;
 }
 
 .contact a {
@@ -336,35 +354,27 @@ footer {
   background: #061326;
   color: #AEBBCD;
   text-align: center;
-  padding: 25px 15px;
+  padding: 28px 15px;
   font-size: 13px;
 }
 
-footer p + p {
-  margin-top: 5px;
-}
+footer p + p { margin-top: 6px; }
 
-@media (max-width: 650px) {
-  header {
-    justify-content: center;
-  }
+@media (max-width: 700px) {
+  header { justify-content: center; }
 
   nav {
     justify-content: center;
-    gap: 12px 17px;
+    gap: 10px 15px;
   }
 
-  .hero {
-    padding: 75px 20px 85px;
-  }
+  .hero { padding: 78px 20px 90px; }
 
-  .section {
-    padding: 58px 7%;
-  }
+  .section { padding: 60px 7%; }
 
-  .coin-box {
-    padding: 24px;
-  }
+  .coin-box { padding: 25px; }
+
+  .quote { font-size: 17px; }
 }
 </style>
 </head>
@@ -380,9 +390,11 @@ footer p + p {
 
   <nav>
     <a href="#about">About</a>
-    <a href="#mission">Our Mission</a>
-    <a href="#values">Our Values</a>
+    <a href="#why">Why KINDO</a>
+    <a href="#vision">Vision</a>
+    <a href="#values">Values</a>
     <a href="#ecosystem">Ecosystem</a>
+    <a href="#coin">KINDO Coin</a>
     <a href="#roadmap">Roadmap</a>
     <a href="#contact">Contact</a>
   </nav>
@@ -395,9 +407,9 @@ footer p + p {
   <h1>KINDO</h1>
   <h2>Kindness Without Borders</h2>
   <p>
-    A community inspired by kindness, generosity and cooperation.
-    Bringing people together to build meaningful connections
-    and encourage positive change.
+    A world connected by kindness. A future built through cooperation.
+    KINDO brings together a vision of compassion, generosity,
+    shared responsibility and meaningful human connection.
   </p>
   <a class="hero-button" href="#about">Discover KINDO</a>
 </section>
@@ -405,68 +417,229 @@ footer p + p {
 <section class="section" id="about">
   <h2>About KINDO</h2>
   <div class="accent"></div>
+
   <p class="section-intro">
-    KINDO is a community initiative built on a simple belief:
-    kindness can connect people, strengthen communities and
-    cross every border.
+    KINDO is a community-centered initiative inspired by the belief
+    that kindness can become a powerful force for connection and
+    positive change.
+
     <br><br>
-    We aim to create a space where generosity, cooperation
-    and shared responsibility become the foundation for
-    meaningful social progress.
+
+    Around the world, people live in different circumstances,
+    speak different languages and experience different challenges.
+    Yet compassion, generosity, solidarity and cooperation are
+    values that can bring humanity closer together.
+
+    <br><br>
+
+    KINDO seeks to create a space where people who share these
+    values can connect, exchange ideas and explore meaningful
+    ways to contribute to a more caring and connected world.
+
+    <br><br>
+
+    Our approach combines a human-centered philosophy with an
+    interest in responsible digital innovation. We see technology
+    not as an end in itself, but as a potential tool for connecting
+    people, improving coordination and supporting community
+    participation.
+  </p>
+
+  <div class="quote">
+    KINDO is bigger than a digital token.
+    Its foundation is a human idea.
+  </div>
+</section>
+
+<section class="section highlight" id="why">
+  <h2>Why KINDO?</h2>
+  <div class="accent"></div>
+
+  <p class="section-intro">
+    In a world increasingly connected by technology, genuine human
+    connection remains essential.
+
+    <br><br>
+
+    Many people are willing to help, share knowledge, support others
+    and contribute to their communities. However, good intentions
+    do not always find the right opportunities, supportive networks
+    or practical ways to become action.
+
+    <br><br>
+
+    KINDO seeks to explore how a shared community can help bridge
+    that gap. We believe that small acts of kindness, when encouraged
+    and supported by collective effort, can contribute to meaningful
+    social progress.
+
+    <br><br>
+
+    Our starting point is not the promise of instant change.
+    It is the belief that lasting progress begins with people,
+    shared values and responsible cooperation.
   </p>
 </section>
 
-<section class="section dark-section" id="mission">
-  <h2>Our Mission & Vision</h2>
+<section class="section dark-section" id="vision">
+  <h2>Our Vision</h2>
   <div class="accent"></div>
+
   <p class="section-intro">
-    Our purpose is to encourage a culture of kindness and
-    collective action, where people can contribute to a
-    more caring and connected world.
+    We envision a world in which kindness becomes a stronger
+    foundation for human connection and cooperation.
+
+    <br><br>
+
+    A world where people can contribute regardless of where they
+    live, what language they speak or what resources they possess.
+
+    <br><br>
+
+    We imagine a community in which people are encouraged to
+    support one another, voluntary generosity creates opportunities
+    for positive initiatives, and cooperation connects individuals
+    and communities across borders.
+
+    <br><br>
+
+    Our vision is ambitious, but our approach is gradual:
+    build strong foundations, earn trust, learn from experience
+    and grow responsibly.
   </p>
 </section>
 
-<section class="section" id="values">
-  <h2>Our Core Values</h2>
+<section class="section" id="mission">
+  <h2>Our Mission</h2>
   <div class="accent"></div>
+
   <p class="section-intro">
-    The principles that guide every part of the KINDO community.
+    Our mission is to develop a community that promotes kindness,
+    generosity, cooperation and responsible participation.
+
+    We aim to turn shared values into opportunities for connection,
+    learning and meaningful collective action.
   </p>
 
   <div class="cards">
     <article class="card">
-      <div class="value-number">01</div>
+      <div class="number">01</div>
+      <h3>Building Connections</h3>
+      <p>
+        Creating opportunities for people who share common human
+        values to connect, exchange ideas and cooperate across
+        geographical and cultural boundaries.
+      </p>
+    </article>
+
+    <article class="card">
+      <div class="number">02</div>
+      <h3>Encouraging Generosity</h3>
+      <p>
+        Promoting a culture in which voluntary acts of giving and
+        support are valued, whether through money, time, knowledge,
+        skills or encouragement.
+      </p>
+    </article>
+
+    <article class="card">
+      <div class="number">03</div>
+      <h3>Exploring Social Initiatives</h3>
+      <p>
+        Developing ideas for future voluntary initiatives that
+        reflect the principles of KINDO and respond to meaningful
+        community needs.
+      </p>
+    </article>
+
+    <article class="card">
+      <div class="number">04</div>
+      <h3>Using Technology Responsibly</h3>
+      <p>
+        Exploring digital tools that may improve communication,
+        participation, coordination and transparency.
+      </p>
+    </article>
+
+    <article class="card">
+      <div class="number">05</div>
+      <h3>Building Trust</h3>
+      <p>
+        Establishing clear principles of openness, accountability,
+        responsible decision-making and honest communication.
+      </p>
+    </article>
+  </div>
+</section>
+
+<section class="section highlight" id="values">
+  <h2>Our Core Values</h2>
+  <div class="accent"></div>
+
+  <p class="section-intro">
+    The identity of KINDO is rooted in values that can unite people
+    beyond borders. These principles are intended to guide the
+    community, its decisions and its future initiatives.
+  </p>
+
+  <div class="cards">
+    <article class="card">
+      <div class="number">01 — HUMANITY</div>
       <h3>Kindness</h3>
       <p>
-        Practicing compassion, generosity and respect
-        in our interactions with others.
+        Kindness is the heart of KINDO. Compassion, respect and
+        consideration for others should guide the way people
+        interact and work together.
       </p>
     </article>
 
     <article class="card">
-      <div class="value-number">02</div>
-      <h3>Community</h3>
+      <div class="number">02 — GIVING</div>
+      <h3>Generosity</h3>
       <p>
-        Connecting people and encouraging a sense
-        of belonging and shared purpose.
+        Generosity is more than giving money. It includes sharing
+        knowledge, time, experience, skills, encouragement
+        and opportunities.
       </p>
     </article>
 
     <article class="card">
-      <div class="value-number">03</div>
+      <div class="number">03 — UNITY</div>
       <h3>Cooperation</h3>
       <p>
-        Working together, sharing ideas and supporting
-        meaningful collective efforts.
+        Meaningful progress often begins when people work together.
+        KINDO values collaboration, mutual support and the power
+        of collective effort.
       </p>
     </article>
 
     <article class="card">
-      <div class="value-number">04</div>
+      <div class="number">04 — BELONGING</div>
+      <h3>Inclusiveness</h3>
+      <p>
+        Kindness has no borders. We believe people from different
+        backgrounds can participate around shared human values
+        and mutual respect.
+      </p>
+    </article>
+
+    <article class="card">
+      <div class="number">05 — TRUST</div>
       <h3>Transparency</h3>
       <p>
-        Promoting honesty, accountability and clear
-        communication in our activities.
+        Trust requires openness. Intentions, decisions,
+        responsibilities and the use of resources should
+        be communicated clearly.
+      </p>
+    </article>
+
+    <article class="card">
+      <div class="number">06 — INTEGRITY</div>
+      <h3>Responsibility</h3>
+      <p>
+        Good intentions must be accompanied by responsible action.
+        Every initiative deserves careful planning, realistic
+        expectations and accountability.
       </p>
     </article>
   </div>
@@ -475,107 +648,212 @@ footer p + p {
 <section class="section" id="ecosystem">
   <h2>The KINDO Ecosystem</h2>
   <div class="accent"></div>
+
   <p class="section-intro">
-    KINDO is designed as a broader community initiative.
-    Its identity and purpose go beyond any single digital asset.
+    KINDO is envisioned as a broader community ecosystem rather
+    than a project limited to one product or technology.
+
+    Its development may involve several connected areas.
+    Each area has a distinct role, while sharing the same
+    foundation of human values and responsible cooperation.
   </p>
 
   <div class="split">
     <article>
-      <h3>Community</h3>
+      <h3>The Community</h3>
       <p>
-        A growing network of people who share an interest
-        in kindness, cooperation and positive social impact.
+        The foundation of KINDO is its people. A community grows
+        through participation, shared ideas, mutual respect
+        and a common commitment to positive values.
+
+        We aim to create opportunities for people to connect,
+        contribute and learn from one another.
       </p>
     </article>
 
     <article>
-      <h3>Social Impact</h3>
+      <h3>Social Initiatives</h3>
       <p>
-        A long-term vision to encourage voluntary social
-        initiatives and support meaningful community efforts.
+        KINDO intends to explore voluntary social initiatives
+        that reflect its principles. Such initiatives may
+        address community needs through cooperation and
+        responsible participation.
+
+        Each future initiative will require clear objectives,
+        suitable management and transparent communication.
+      </p>
+    </article>
+
+    <article>
+      <h3>Voluntary Social Support</h3>
+      <p>
+        We believe voluntary generosity can help create
+        meaningful opportunities for communities.
+
+        A possible future independent social support fund
+        may be explored as a separate structure. Participation
+        would be voluntary, with governance and reporting
+        principles established before any contributions
+        are collected.
       </p>
     </article>
 
     <article>
       <h3>Digital Innovation</h3>
       <p>
-        Exploring responsible digital tools that may help
-        connect participants and support the ecosystem.
-      </p>
-    </article>
+        Digital technology may provide tools for connecting
+        participants, coordinating activities and improving
+        transparency.
 
-    <article>
-      <h3>KINDO Coin</h3>
-      <p>
-        A proposed digital token that is being explored
-        as one possible component of the wider project.
+        We aim to explore these possibilities carefully,
+        with attention to security, accessibility and
+        responsible use.
       </p>
     </article>
   </div>
 </section>
 
-<section class="section" id="coin">
+<section class="section dark-section" id="coin">
   <h2>KINDO Coin</h2>
   <div class="accent"></div>
+
   <p class="section-intro">
-    Exploring a digital token within a community built
-    around kindness and cooperation.
+    A proposed digital token being explored as one possible
+    component of the wider KINDO ecosystem.
   </p>
 
   <div class="coin-box">
-    <span class="status">Development & Research Stage</span>
-    <h3>A Digital Component of KINDO</h3>
+    <span class="status">Research & Development Stage</span>
+
+    <h3>A Digital Initiative Within a Human-Centered Project</h3>
+
     <p>
-      KINDO Coin is being explored as part of the project's
-      wider digital vision. Its design, technical structure,
-      distribution and potential role are still under review.
+      KINDO Coin is being explored as a potential digital
+      component of the KINDO ecosystem. Our starting point
+      is simple: technology should have a clear purpose
+      and should be developed responsibly.
     </p>
+
     <p>
-      No public launch, financial return or guaranteed utility
-      is being promised at this stage.
+      The proposed token is being researched with the broader
+      vision of community participation and digital connectivity
+      in mind. Its technical structure, distribution model,
+      potential applications and long-term role remain
+      subjects of evaluation.
+    </p>
+
+    <p>
+      We believe that any digital asset associated with KINDO
+      must be approached with transparency, careful planning
+      and respect for participants.
+    </p>
+
+    <p>
+      KINDO Coin does not define the entire project.
+      The wider identity of KINDO remains rooted in kindness,
+      generosity, cooperation and community.
+    </p>
+
+    <p>
+      <strong>Important information:</strong>
+      KINDO Coin is currently in the research and development
+      stage. No public launch, confirmed utility or guaranteed
+      financial return is being announced. Any future decisions
+      will be communicated transparently and subject to
+      appropriate technical and legal review.
     </p>
   </div>
 </section>
 
-<section class="section" id="roadmap">
+<section class="section" id="transparency">
+  <h2>Transparency & Trust</h2>
+  <div class="accent"></div>
+
+  <p class="section-intro">
+    We believe trust is not created through slogans.
+    It is built through consistent actions, clear information
+    and responsible decisions.
+
+    <br><br>
+
+    For KINDO, transparency is a fundamental principle
+    rather than an optional feature. As the project develops,
+    we aim to establish clear practices covering public
+    communication, project progress, community participation
+    and the responsible management of any future resources.
+
+    <br><br>
+
+    Any voluntary social support structure will need clear
+    rules, independent accountability and transparent
+    reporting before it begins operating.
+
+    <br><br>
+
+    We recognize that credibility takes time. Our intention
+    is to develop systems and practices that support
+    accountability as KINDO grows.
+  </p>
+</section>
+
+<section class="section highlight" id="roadmap">
   <h2>Our Roadmap</h2>
   <div class="accent"></div>
+
   <p class="section-intro">
-    A gradual approach focused on building strong foundations
-    before expanding the project.
+    KINDO believes in building gradually and responsibly.
+    This roadmap describes the intended direction of development,
+    not a claim that every stage has already been completed.
   </p>
 
   <div class="roadmap">
     <div class="roadmap-item">
-      <h3>01 — Foundation</h3>
+      <h3>Phase One — Foundation</h3>
       <p>
-        Establishing the KINDO identity, vision, values
-        and official website.
+        Establishing the project's identity, core principles,
+        initial digital presence and foundational documentation.
+        This stage focuses on defining what KINDO stands for
+        and creating a clear basis for future development.
       </p>
     </div>
 
     <div class="roadmap-item">
-      <h3>02 — Community Development</h3>
+      <h3>Phase Two — Community Development</h3>
       <p>
-        Building communication channels and introducing
-        the project to interested communities.
+        Developing communication channels, introducing the
+        project vision, inviting participation and learning
+        from community feedback. The aim is to build genuine
+        connections before pursuing expansion.
       </p>
     </div>
 
     <div class="roadmap-item">
-      <h3>03 — Technical Research</h3>
+      <h3>Phase Three — Organizational Development</h3>
       <p>
-        Researching the digital ecosystem and testing
-        technical ideas in a safe environment.
+        Exploring suitable structures for governance,
+        voluntary initiatives, transparency and responsible
+        community coordination. Clear responsibilities
+        and operating principles will be essential.
       </p>
     </div>
 
     <div class="roadmap-item">
-      <h3>04 — Future Initiatives</h3>
+      <h3>Phase Four — Digital Research & Testing</h3>
       <p>
-        Exploring transparent, voluntary social initiatives
-        and responsible ways to grow the community.
+        Evaluating technical possibilities, exploring the
+        proposed token model and conducting appropriate
+        testing in non-production environments before
+        considering any real-world deployment.
+      </p>
+    </div>
+
+    <div class="roadmap-item">
+      <h3>Phase Five — Future Initiatives</h3>
+      <p>
+        Considering practical community projects and
+        responsible expansion when the necessary
+        organizational, technical and legal foundations
+        are in place.
       </p>
     </div>
   </div>
@@ -585,51 +863,121 @@ footer p + p {
   <h2>Frequently Asked Questions</h2>
   <div class="accent"></div>
 
+  <p class="section-intro">
+    A few important questions about the purpose, principles
+    and current development stage of KINDO.
+  </p>
+
   <div class="faq-list">
+
     <details>
       <summary>What is KINDO?</summary>
       <p>
-        KINDO is a community initiative inspired by kindness,
-        generosity and cooperation.
+        KINDO is a community-centered initiative inspired by
+        kindness, generosity, cooperation and positive social
+        impact. It aims to connect people through shared
+        human values and responsible participation.
       </p>
     </details>
 
     <details>
-      <summary>Is KINDO only a cryptocurrency?</summary>
+      <summary>Is KINDO only a cryptocurrency project?</summary>
       <p>
-        No. KINDO is a broader community project.
-        A digital token is only one part being explored.
+        No. KINDO is a broader community initiative.
+        Its identity and purpose are based on human values
+        and cooperation. A digital token is only one possible
+        component of its wider ecosystem.
       </p>
     </details>
 
     <details>
-      <summary>Has KINDO Coin launched?</summary>
+      <summary>What does Kindness Without Borders mean?</summary>
       <p>
-        No. The token is still in the research and development
-        stage. No public launch is being announced here.
+        It expresses the belief that kindness and human
+        solidarity are not limited by geography, nationality,
+        language or cultural differences.
+      </p>
+    </details>
+
+    <details>
+      <summary>Has KINDO Coin been launched?</summary>
+      <p>
+        No public launch is being announced. KINDO Coin
+        remains in the research and development stage.
       </p>
     </details>
 
     <details>
       <summary>Does KINDO promise financial returns?</summary>
       <p>
-        No. KINDO does not promise profits or guaranteed
-        financial returns.
+        No. KINDO does not promise profits, guaranteed returns
+        or financial benefits. Digital assets involve risks,
+        and no investment outcome is guaranteed.
       </p>
     </details>
+
+    <details>
+      <summary>Does KINDO currently operate a social fund?</summary>
+      <p>
+        No. A separate voluntary social support structure
+        is a possibility being explored for the future.
+        It should not be considered operational until its
+        structure and governance are formally established
+        and publicly announced.
+      </p>
+    </details>
+
+    <details>
+      <summary>How can I become involved?</summary>
+      <p>
+        You can follow KINDO's development, share ideas,
+        participate in community discussions and support
+        its principles of kindness and cooperation.
+      </p>
+    </details>
+
+    <details>
+      <summary>How will KINDO grow?</summary>
+      <p>
+        Our intended approach is gradual and responsible.
+        We aim to establish strong foundations, develop
+        meaningful connections, evaluate opportunities
+        and communicate progress transparently.
+      </p>
+    </details>
+
   </div>
 </section>
 
 <section class="section contact" id="contact">
   <h2>Join the KINDO Community</h2>
   <div class="accent"></div>
+
   <p>
-    Kindness has no borders.
-    Let us build a more connected world together.
+    KINDO is built around a simple idea:
+    positive change becomes more possible when people
+    are willing to connect and cooperate.
   </p>
 
-  <p style="margin-top:22px;">
-    Contact us:
+  <p>
+    You do not need extraordinary resources to contribute
+    to a culture of kindness. You can contribute through
+    an idea, a skill, your time, a thoughtful action
+    or by encouraging someone else.
+  </p>
+
+  <p>
+    We welcome people who believe in compassion,
+    generosity, cooperation and responsible
+    community development.
+  </p>
+
+  <p style="margin-top:25px;">
+    <strong>Be Part of the Journey.</strong>
+  </p>
+
+  <p style="margin-top:20px;">
+    Contact:
     <a href="mailto:kindo.community@gmail.com">
       kindo.community@gmail.com
     </a>
@@ -639,8 +987,9 @@ footer p + p {
 </main>
 
 <footer>
+  <p>KINDO — Kindness Without Borders</p>
+  <p>A World Connected by Kindness. A Future Built Through Cooperation.</p>
   <p>© 2026 KINDO Community. All rights reserved.</p>
-  <p>Kindness Without Borders.</p>
 </footer>
 
 </body>
