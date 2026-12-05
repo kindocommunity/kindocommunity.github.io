@@ -35,6 +35,9 @@ body {
 }
 
 a { text-decoration: none; }
+input { display:block; width:100%; margin:6px 0 16px; padding:13px; border:1px solid #D7E0E9; border-radius:6px; font:inherit; background:#F3F6F9; }
+label { display:block; color:var(--navy); font-weight:bold; font-size:14px; }
+button:disabled, input:disabled { opacity:.65; }
 
 header {
   background: var(--navy);
@@ -392,6 +395,7 @@ footer p + p { margin-top: 6px; }
     <a href="#about">About</a>
     <a href="community.html">Community</a>
     <a href="#join">How to Join</a>
+    <a href="#register">Register</a>
     <a href="#why">Why KINDO</a>
     <a href="#vision">Vision</a>
     <a href="#values">Values</a>
@@ -964,6 +968,24 @@ footer p + p { margin-top: 6px; }
     <article class="card"><div class="number">04</div><h3>Participate</h3><p>Share an idea, story or activity report, and follow its review status from your member dashboard.</p></article>
   </div>
   <div class="quote">Registration is not open yet. We are preparing the secure account system before collecting member information. No personal information is being requested on this preview site.</div>
+
+  <div class="coin-box" id="register">
+    <h3>Create Your KINDO Account</h3>
+    <p>Membership registration will take place right here on the main website. The form below is a preview and is not connected to a secure account system yet.</p>
+    <form>
+      <label for="reg-name">Full name</label>
+      <input id="reg-name" type="text" placeholder="Enter your full name" disabled>
+      <label for="reg-email">Email address</label>
+      <input id="reg-email" type="email" placeholder="name@example.com" disabled>
+      <label for="reg-password">Create password</label>
+      <input id="reg-password" type="password" placeholder="Create a secure password" disabled>
+      <label for="reg-confirm">Confirm password</label>
+      <input id="reg-confirm" type="password" placeholder="Enter your password again" disabled>
+      <p style="font-size:13px;color:var(--muted);margin:12px 0;">Your information will only be collected after secure registration and privacy protections are in place.</p>
+      <button class="hero-button" type="button" disabled style="border:0;cursor:not-allowed;">Registration Coming Soon</button>
+    </form>
+  </div>
+
   <div style="margin-top:30px;">
     <a class="hero-button" href="community.html">Visit the Community Preview</a>
   </div>
