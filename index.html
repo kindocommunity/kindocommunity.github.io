@@ -483,7 +483,11 @@ footer p + p { margin-top: 6px; }
       <summary>KINDO Admin — Content Review</summary>
       <p class="portal-note">Review member contributions before they appear publicly.</p>
       <div id="kindo-admin-message" class="portal-note" aria-live="polite"></div>
+      <h3 style="margin-top:20px">Pending Contributions</h3>
       <div id="kindo-pending-posts"></div>
+      <h3 style="margin-top:24px">Published Contributions</h3>
+      <p class="portal-note">Unpublish a contribution to return it to review, or permanently delete it.</p>
+      <div id="kindo-published-posts"></div>
     </details>
     <details id="submit-activity">
       <summary>Submit a Story, Activity or Idea</summary>
@@ -1227,30 +1231,92 @@ footer p + p { margin-top: 6px; }
     const { data: isAdmin, error: roleError } = await supabase.rpc("is_kindo_admin");
     if (roleError || !isAdmin) { panel.hidden = true; return; }
     panel.hidden = false;
-    const box = $("kindo-pending-posts");
-    if (!box) return;
-    box.textContent = "Loading pending contributions…";
-    const { data, error } = await supabase.from("kindo_posts")
-      .select("id,title,category,content,created_at,author_id")
-      .eq("status", "pending").order("created_at", { ascending: true });
-    if (error) { box.textContent = "Could not load submissions: " + error.message; return; }
-    box.replaceChildren();
-    if (!data || !data.length) { box.textContent = "There are no pending contributions."; return; }
-    data.forEach(post => {
-      const article = document.createElement("article");
-      article.className = "portal-post";
-      const tag = document.createElement("span"); tag.className = "portal-tag"; tag.textContent = post.category;
-      const title = document.createElement("h3"); title.textContent = post.title;
-      const body = document.createElement("p"); body.textContent = post.content;
-      const meta = document.createElement("p"); meta.className = "portal-note";
-      meta.textContent = "Submitted " + new Date(post.created_at).toLocaleString() + " · Member " + post.author_id;
-      const approve = document.createElement("button"); approve.type = "button"; approve.textContent = "Approve & Publish";
-      const reject = document.createElement("button"); reject.type = "button"; reject.textContent = "Reject"; reject.style.background = "#8b3a3a";
-      approve.addEventListener("click", () => moderatePost(post.id, "published", approve, reject));
-      reject.addEventListener("click", () => moderatePost(post.id, "rejected", approve, reject));
-      article.append(tag, title, body, meta, approve, reject);
-      box.appendChild(article);
-    });
+    const pendingBox = $("kindo-pending-posts");
+    const publishedBox = $("kindo-published-posts");
+    if (!pendingBox || !publishedBox) return;
+    pendingBox.textContent = "Loading pending contributions…";
+    publishedBox.textContent = "Loading published contributions…";
+    const [pendingResult, publishedResult] = await Promise.all([
+      supabase.from("kindo_posts")
+        .select("id,title,category,content,created_at,author_id")
+        .eq("status", "pending").order("created_at", { ascending: true }),
+      supabase.from("kindo_posts")
+        .select("id,title,category,content,created_at,author_id,published_at")
+        .eq("status", "published").order("published_at", { ascending: false }).limit(100)
+    ]);
+    if (pendingResult.error) pendingBox.textContent = "Could not load pending submissions: " + pendingResult.error.message;
+    else {
+      pendingBox.replaceChildren();
+      if (!pendingResult.data || !pendingResult.data.length) pendingBox.textContent = "There are no pending contributions.";
+      pendingResult.data.forEach(post => {
+        const article = document.createElement("article");
+        article.className = "portal-post";
+        const tag = document.createElement("span"); tag.className = "portal-tag"; tag.textContent = post.category;
+        const title = document.createElement("h3"); title.textContent = post.title;
+        const body = document.createElement("p"); body.textContent = post.content;
+        const meta = document.createElement("p"); meta.className = "portal-note";
+        meta.textContent = "Submitted " + new Date(post.created_at).toLocaleString() + " · Member " + post.author_id;
+        const approve = document.createElement("button"); approve.type = "button"; approve.textContent = "Approve & Publish";
+        const reject = document.createElement("button"); reject.type = "button"; reject.textContent = "Reject"; reject.style.background = "#8b3a3a";
+        approve.addEventListener("click", () => moderatePost(post.id, "published", approve, reject));
+        reject.addEventListener("click", () => moderatePost(post.id, "rejected", approve, reject));
+        article.append(tag, title, body, meta, approve, reject);
+        pendingBox.appendChild(article);
+      });
+    }
+    if (publishedResult.error) publishedBox.textContent = "Could not load published contributions: " + publishedResult.error.message;
+    else {
+      publishedBox.replaceChildren();
+      if (!publishedResult.data || !publishedResult.data.length) publishedBox.textContent = "There are no published contributions.";
+      publishedResult.data.forEach(post => {
+        const article = document.createElement("article");
+        article.className = "portal-post";
+        const tag = document.createElement("span"); tag.className = "portal-tag"; tag.textContent = post.category;
+        const title = document.createElement("h3"); title.textContent = post.title;
+        const body = document.createElement("p"); body.textContent = post.content;
+        const meta = document.createElement("p"); meta.className = "portal-note";
+        meta.textContent = "Published " + (post.published_at ? new Date(post.published_at).toLocaleString() : "") + " · Member " + post.author_id;
+        const unpublish = document.createElement("button"); unpublish.type = "button"; unpublish.textContent = "Unpublish";
+        unpublish.style.background = "#647780";
+        const remove = document.createElement("button"); remove.type = "button"; remove.textContent = "Delete Permanently"; remove.style.background = "#8b3a3a";
+        unpublish.addEventListener("click", () => unpublishPost(post.id, unpublish, remove));
+        remove.addEventListener("click", () => deletePublishedPost(post.id, title.textContent, unpublish, remove));
+        article.append(tag, title, body, meta, unpublish, remove);
+        publishedBox.appendChild(article);
+      });
+    }
+  }
+
+  async function unpublishPost(id, unpublishButton, deleteButton) {
+    if (!window.confirm("Unpublish this contribution? It will disappear from the public feed and return to the pending review queue.")) return;
+    unpublishButton.disabled = true; deleteButton.disabled = true;
+    const { error } = await supabase.from("kindo_posts").update({
+      status: "pending", published_at: null, updated_at: new Date().toISOString()
+    }).eq("id", id).eq("status", "published");
+    if (error) {
+      show("kindo-admin-message", "Unpublish failed: " + error.message, true);
+      unpublishButton.disabled = false; deleteButton.disabled = false;
+      return;
+    }
+    show("kindo-admin-message", "Contribution unpublished and returned to the pending review queue.");
+    const { data: { user } } = await supabase.auth.getUser();
+    await loadAdminPosts();
+    await loadCommunityPosts(user);
+  }
+
+  async function deletePublishedPost(id, title, unpublishButton, deleteButton) {
+    if (!window.confirm('Permanently delete "' + title + '"? This cannot be undone.')) return;
+    unpublishButton.disabled = true; deleteButton.disabled = true;
+    const { error } = await supabase.from("kindo_posts").delete().eq("id", id).eq("status", "published");
+    if (error) {
+      show("kindo-admin-message", "Delete failed: " + error.message, true);
+      unpublishButton.disabled = false; deleteButton.disabled = false;
+      return;
+    }
+    show("kindo-admin-message", "Published contribution permanently deleted.");
+    const { data: { user } } = await supabase.auth.getUser();
+    await loadAdminPosts();
+    await loadCommunityPosts(user);
   }
 
   async function moderatePost(id, status, approve, reject) {
