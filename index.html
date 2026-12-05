@@ -481,17 +481,30 @@ footer p + p { margin-top: 6px; }
     </details>
     <details id="submit-activity">
       <summary>Submit a Story, Activity or Idea</summary>
-      <p>This feature will be enabled after secure registration and the content management system are ready.</p>
-      <label>Activity title</label><input disabled placeholder="A short, clear title">
-      <label>Activity description and outcome</label><textarea disabled rows="4" placeholder="What was done? Who took part? What was the result?"></textarea>
-      <button type="button" disabled>Submit for Review — Coming Soon</button>
+      <p>Members can submit content for review. Nothing is published until a KINDO moderator approves it.</p>
+      <div id="kindo-submit-guest"><p class="portal-note">Please sign in to submit a story or activity.</p></div>
+      <div id="kindo-submit-panel" hidden>
+        <form id="kindo-post-form">
+          <label for="kindo-post-category">Content type</label>
+          <select id="kindo-post-category" required><option>Community Story</option><option>Community Activity</option><option>Idea</option><option>Help Request</option></select>
+          <label for="kindo-post-title">Title</label><input id="kindo-post-title" required minlength="5" maxlength="140" placeholder="Give your contribution a clear title">
+          <label for="kindo-post-content">Description</label><textarea id="kindo-post-content" required minlength="20" maxlength="10000" rows="6" placeholder="Explain what happened, who participated and what result or impact was achieved."></textarea>
+          <button type="submit">Submit for Review</button>
+          <p id="kindo-post-message" class="portal-note" aria-live="polite"></p>
+        </form>
+        <h3 style="margin-top:22px">My Submissions</h3><div id="kindo-my-posts" class="portal-note">Your submissions will appear here.</div>
+      </div>
+    </details>
+    <details id="community-feed">
+      <summary>Approved Community Contributions</summary>
+      <div id="kindo-public-posts"><p class="portal-note">Loading approved contributions…</p></div>
     </details>
     <details id="publishing-principles">
       <summary>Publishing and Moderation Principles</summary>
       <ul><li>Every post is reviewed before publication.</li><li>Images remain private until approval.</li><li>Reports should be clear and verifiable.</li><li>Moderation decisions will be recorded and open to review.</li></ul>
     </details>
   </div>
-  <p class="portal-note" style="margin-top:20px">Registration and login use Supabase Authentication. Community posts, profiles and moderation are not connected yet.</p>
+  <p class="portal-note" style="margin-top:20px">Registration and login use Supabase Authentication. Member submissions are stored privately for review; only approved contributions appear publicly.</p>
 </section>
 
 <section class="section" id="about">
@@ -1171,6 +1184,72 @@ footer p + p { margin-top: 6px; }
     if (error) show("kindo-account-message", error.message, true);
   });
 
+  function renderPostList(containerId, posts, own = false) {
+    const container = $(containerId);
+    if (!container) return;
+    container.replaceChildren();
+    if (!posts || !posts.length) {
+      const p = document.createElement("p");
+      p.className = "portal-note";
+      p.textContent = own ? "You have not submitted anything yet." : "No approved contributions have been published yet.";
+      container.appendChild(p);
+      return;
+    }
+    posts.forEach(post => {
+      const article = document.createElement("article");
+      article.className = "portal-post";
+      const tag = document.createElement("span");
+      tag.className = "portal-tag";
+      tag.textContent = own ? post.status : post.category;
+      const title = document.createElement("h3");
+      title.textContent = post.title;
+      const body = document.createElement("p");
+      body.textContent = post.content;
+      const date = document.createElement("p");
+      date.className = "portal-note";
+      date.textContent = new Date(post.created_at).toLocaleDateString();
+      article.append(tag, title, body, date);
+      container.appendChild(article);
+    });
+  }
+
+  async function loadCommunityPosts(user) {
+    const publicResult = await supabase.from("kindo_posts")
+      .select("id,title,category,content,created_at")
+      .eq("status", "published").order("published_at", { ascending: false }).limit(30);
+    if (publicResult.error) show("kindo-public-posts", "Could not load approved contributions. Please try again later.", true);
+    else renderPostList("kindo-public-posts", publicResult.data, false);
+    if (user) {
+      const ownResult = await supabase.from("kindo_posts")
+        .select("id,title,category,content,status,created_at")
+        .eq("author_id", user.id).order("created_at", { ascending: false }).limit(30);
+      if (ownResult.error) show("kindo-my-posts", "Could not load your submissions: " + ownResult.error.message, true);
+      else renderPostList("kindo-my-posts", ownResult.data, true);
+    }
+  }
+
+  const postForm = $("kindo-post-form");
+  if (postForm) postForm.addEventListener("submit", async event => {
+    event.preventDefault();
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) { show("kindo-post-message", "Please sign in before submitting.", true); return; }
+    setBusy(postForm, true);
+    const { error } = await supabase.from("kindo_posts").insert({
+      author_id: user.id,
+      category: $("kindo-post-category").value,
+      title: $("kindo-post-title").value.trim(),
+      content: $("kindo-post-content").value.trim(),
+      status: "pending"
+    });
+    if (error) show("kindo-post-message", "Submission failed: " + error.message, true);
+    else {
+      show("kindo-post-message", "Your contribution has been received and is awaiting moderator review.");
+      postForm.reset();
+      await loadCommunityPosts(user);
+    }
+    setBusy(postForm, false);
+  });
+
   async function renderSession() {
     const { data: { session } } = await supabase.auth.getSession();
     const signedIn = !!session;
@@ -1180,10 +1259,15 @@ footer p + p { margin-top: 6px; }
     if (account) account.hidden = !signedIn;
     if (login) login.hidden = signedIn;
     if (dashboard) dashboard.hidden = !signedIn;
+    const submitPanel = $("kindo-submit-panel");
+    const submitGuest = $("kindo-submit-guest");
+    if (submitPanel) submitPanel.hidden = !signedIn;
+    if (submitGuest) submitGuest.hidden = signedIn;
     if (signedIn) {
       const email = $("kindo-account-email");
       if (email) email.textContent = session.user.email || "";
     }
+    await loadCommunityPosts(signedIn ? session.user : null);
   }
   supabase.auth.onAuthStateChange(() => renderSession());
   renderSession();
