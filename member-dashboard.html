@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#081B36">
+<title>Member Dashboard | KINDO</title>
+<style>
+:root{--navy:#081B36;--navy2:#102b4b;--gold:#F4C542;--green:#25845d;--paper:#f4f7fa;--white:#fff;--ink:#1d2b3c;--muted:#68788b;--line:#e4eaf0}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.65 Inter,Arial,sans-serif}
+a{color:inherit;text-decoration:none}button,input{font:inherit}.header{background:var(--navy);color:#fff}.wrap{width:min(1080px,92%);margin:auto}.top{min-height:70px;display:flex;align-items:center;justify-content:space-between;gap:15px}.brand{font-size:22px;font-weight:800;letter-spacing:2px}.top nav{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;color:#e3eaf3}
+.hero{margin:28px 0 22px;padding:27px 30px;border-radius:17px;background:linear-gradient(120deg,var(--navy),var(--navy2));color:#fff}.hero small{color:#bce4c9;font-weight:800;letter-spacing:2px}.hero h1{font-size:clamp(26px,4vw,38px);margin:7px 0}.hero p{margin:0;color:#d5dfeb}
+.grid{display:grid;grid-template-columns:1.2fr .8fr;gap:18px;align-items:start}.panel{background:#fff;border:1px solid var(--line);border-radius:15px;padding:21px;margin-bottom:17px;box-shadow:0 8px 25px rgba(8,27,54,.05)}h2{font-size:18px;color:var(--navy);margin:0 0 12px}.muted{color:var(--muted);font-size:13px}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:17px}.stat{background:#f8fafc;border:1px solid var(--line);border-radius:12px;padding:14px}.stat strong{display:block;font-size:25px;color:var(--navy)}.stat span{font-size:11px;color:var(--muted)}
+label{display:block;font-size:12px;font-weight:700;margin:10px 0 4px;color:#34465a}input{width:100%;padding:11px;border:1px solid #dce4ec;border-radius:9px;background:#fbfcfd}.btn{border:0;border-radius:9px;padding:10px 15px;background:var(--green);color:white;font-weight:700;cursor:pointer;margin-top:12px}.btn.secondary{background:#edf1f5;color:#35465a}.btn:disabled{opacity:.55}.notice{padding:14px;border-radius:10px;background:#fff8e7;color:#765c20;font-size:13px}.post{border-top:1px solid var(--line);padding:14px 0}.post h3{margin:5px 0;color:var(--navy);font-size:16px}.tag{display:inline-block;background:#eaf5ee;color:#27734a;border-radius:20px;padding:3px 9px;font-size:11px;font-weight:700}.post p{margin:4px 0}.status-pending{background:#fff4d8;color:#805d12}.status-published{background:#e5f4eb;color:#27734a}.status-rejected{background:#fcebea;color:#a33c36}footer{padding:24px 0;color:var(--muted);font-size:12px}
+[hidden]{display:none!important}@media(max-width:760px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}.top{padding:13px 0;align-items:flex-start;flex-direction:column}.hero{padding:23px 20px}}
+</style></head>
+<body>
+<header class="header"><div class="wrap top"><a class="brand" href="index.html">KINDO</a><nav><a href="index.html">Home</a><a href="community.html">Community</a><a href="community.html#share">Share a contribution</a></nav></div></header>
+<main class="wrap">
+<section class="hero"><small>MEMBER SPACE</small><h1>Your KINDO Dashboard</h1><p>Manage your profile, follow your contributions and see your activity in the community.</p></section>
+<div id="signed-out" class="panel" hidden><h2>Sign in required</h2><p class="muted">Please sign in to view your private member dashboard.</p><a class="btn" href="community.html#login">Go to Member Login</a></div>
+<div id="dashboard" hidden>
+<div class="stats">
+<div class="stat"><strong id="stat-total">0</strong><span>Total submissions</span></div>
+<div class="stat"><strong id="stat-pending">0</strong><span>Awaiting review</span></div>
+<div class="stat"><strong id="stat-published">0</strong><span>Published</span></div>
+<div class="stat"><strong id="stat-rejected">0</strong><span>Not approved</span></div>
+</div>
+<div class="grid"><section>
+<div class="panel"><h2>My Contributions</h2><p class="muted">Your submitted stories, ideas and activities, including their review status.</p><div id="my-posts"><p class="muted">Loading your contributions…</p></div><a class="btn" href="community.html#share">Share a new contribution</a></div>
+</section><aside>
+<div class="panel"><h2>My Profile</h2><p class="muted">Your email is used for sign-in. You can update the display name shown in your account.</p><label for="profile-name">Display name</label><input id="profile-name" maxlength="80" placeholder="Your name"><p class="muted" id="profile-email"></p><button class="btn" id="save-profile">Save profile</button><p class="muted" id="profile-message" aria-live="polite"></p></div>
+<div class="panel"><h2>Community Activity</h2><p class="muted">The dashboard currently tracks your submitted contributions and their moderation status.</p><div class="notice">Likes, comments, replies, media uploads and contribution scoring will be connected in later stages. They are not counted yet.</div></div>
+<div class="panel"><button class="btn secondary" id="logout">Sign Out</button><p class="muted" id="logout-message"></p></div>
+</aside></div></div>
+</main><footer><div class="wrap">KINDO — Kindness Without Borders</div></footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(()=>{const db=window.supabase.createClient("https://dihjhppoefevhozvqoyw.supabase.co","sb_publishable_6uA1fYnP9oub15bAebpQhw_wZCYP9iI");const $=id=>document.getElementById(id);const msg=(id,t,bad=false)=>{const e=$(id);e.textContent=t;e.style.color=bad?"#b42318":"#167b65"};
+function draw(posts){const box=$("my-posts");box.replaceChildren();if(!posts.length){const p=document.createElement("p");p.className="muted";p.textContent="You have not submitted any contributions yet.";box.append(p);return}posts.forEach(x=>{const a=document.createElement("article");a.className="post";const tag=document.createElement("span");tag.className="tag status-"+x.status;tag.textContent=x.status==="pending"?"Awaiting review":x.status==="published"?"Published":"Not approved";const h=document.createElement("h3");h.textContent=x.title;const body=document.createElement("p");body.textContent=x.content;body.className="muted";const meta=document.createElement("p");meta.className="muted";meta.textContent=x.category+" · "+new Date(x.created_at).toLocaleDateString();a.append(tag,h,body,meta);box.append(a)})}
+async function render(){const {data:{session}}=await db.auth.getSession();$("signed-out").hidden=!!session;$("dashboard").hidden=!session;if(!session)return;const u=session.user;$("profile-email").textContent=u.email||"";$("profile-name").value=u.user_metadata?.full_name||"";const {data,error}=await db.from("kindo_posts").select("id,title,category,content,status,created_at").eq("author_id",u.id).order("created_at",{ascending:false}).limit(100);if(error){$("my-posts").textContent="Could not load contributions: "+error.message;return}const p=data||[];$("stat-total").textContent=p.length;$("stat-pending").textContent=p.filter(x=>x.status==="pending").length;$("stat-published").textContent=p.filter(x=>x.status==="published").length;$("stat-rejected").textContent=p.filter(x=>x.status==="rejected").length;draw(p)}
+$("save-profile").addEventListener("click",async()=>{const b=$("save-profile");b.disabled=true;const {error}=await db.auth.updateUser({data:{full_name:$("profile-name").value.trim()}});msg("profile-message",error?"Could not save: "+error.message:"Profile name updated.",!!error);b.disabled=false});
+$("logout").addEventListener("click",async()=>{const {error}=await db.auth.signOut();if(error)msg("logout-message",error.message,true);else location.href="community.html"});
+db.auth.onAuthStateChange(()=>render());render();
+})();
+</script></body></html>
