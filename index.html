@@ -438,28 +438,46 @@ footer p + p { margin-top: 6px; }
       <summary>How to Join</summary>
       <ol><li>Read the community guidelines and decide whether KINDO’s principles match your values.</li><li>Create an account when secure registration opens.</li><li>Verify your email and complete your optional member profile.</li><li>Sign in to share ideas, stories and activity reports.</li><li>Track each submission while moderators review it before public publication.</li></ol>
     </details>
+    
     <details id="register">
       <summary>Register — Create a Member Account</summary>
-      <p>Registration is not open yet. This preview does not collect personal information.</p>
-      <label>Full name</label><input type="text" disabled placeholder="Your name">
-      <label>Email address</label><input type="email" disabled placeholder="name@example.com">
-      <label>Create a password</label><input type="password" disabled placeholder="At least 8 characters">
-      <label><input type="checkbox" disabled style="display:inline-block;width:auto"> I agree to the Community Guidelines and Privacy Notice.</label>
-      <button type="button" disabled>Create Account — Coming Soon</button>
+      <p>Create an account with your email address. Email confirmation is required.</p>
+      <form id="kindo-register-form">
+        <label for="kindo-name">Full name</label><input id="kindo-name" type="text" autocomplete="name" required maxlength="80" placeholder="Your name">
+        <label for="kindo-register-email">Email address</label><input id="kindo-register-email" type="email" autocomplete="email" required placeholder="name@example.com">
+        <label for="kindo-register-password">Create a password</label><input id="kindo-register-password" type="password" autocomplete="new-password" minlength="8" required placeholder="At least 8 characters">
+        <label><input id="kindo-consent" type="checkbox" required style="display:inline-block;width:auto"> I agree to the Community Guidelines and Privacy Notice.</label>
+        <button type="submit">Create Account</button>
+        <p id="kindo-register-message" class="portal-note" aria-live="polite"></p>
+      </form>
     </details>
+    
     <details id="member-login">
       <summary>Member Login</summary>
-      <p>Sign in will allow members to submit activities and track their posts.</p>
-      <label>Email address</label><input type="email" disabled placeholder="name@example.com">
-      <label>Password</label><input type="password" disabled placeholder="Password">
-      <button type="button" disabled>Log In — Coming Soon</button>
-      <p class="portal-note">Password recovery will use a secure email link after the account system is connected. Login is not active yet.</p>
+      <p>Sign in to access your member account.</p>
+      <div id="kindo-login-panel">
+        <form id="kindo-login-form">
+          <label for="kindo-login-email">Email address</label><input id="kindo-login-email" type="email" autocomplete="email" required placeholder="name@example.com">
+          <label for="kindo-login-password">Password</label><input id="kindo-login-password" type="password" autocomplete="current-password" required placeholder="Password">
+          <button type="submit">Log In</button>
+        </form>
+        <button id="kindo-reset-password" type="button" style="background:#647780">Forgot password?</button>
+      </div>
+      <p id="kindo-login-message" class="portal-note" aria-live="polite"></p>
+      <div id="kindo-account-panel" hidden>
+        <p>You are signed in as <strong id="kindo-account-email"></strong>.</p>
+        <button id="kindo-logout" type="button">Sign Out</button>
+        <p id="kindo-account-message" class="portal-note" aria-live="polite"></p>
+      </div>
     </details>
+    
     <details id="member-dashboard">
       <summary>Member Dashboard</summary>
-      <p>After signing in, members are expected to be able to:</p>
-      <ul><li>View and update their profile.</li><li>Submit stories, ideas and activity reports.</li><li>See whether each submission is pending, approved or needs changes.</li><li>Read moderator feedback and manage their submissions.</li></ul>
-      <p class="portal-note">The dashboard is planned and is not active in this preview.</p>
+      <div id="kindo-dashboard-panel" hidden>
+        <p>Your account is active. You can sign out from the Member Login section.</p>
+        <p class="portal-note">Story submissions and member profile management are not connected yet.</p>
+      </div>
+      <p id="kindo-dashboard-guest">Sign in to view your account status. Story submissions and member profile management are not connected yet.</p>
     </details>
     <details id="submit-activity">
       <summary>Submit a Story, Activity or Idea</summary>
@@ -473,7 +491,7 @@ footer p + p { margin-top: 6px; }
       <ul><li>Every post is reviewed before publication.</li><li>Images remain private until approval.</li><li>Reports should be clear and verifiable.</li><li>Moderation decisions will be recorded and open to review.</li></ul>
     </details>
   </div>
-  <p class="portal-note" style="margin-top:20px">Important: Registration, login, submissions and moderation are not connected to a database or secure account system yet. No personal information is collected on this preview site.</p>
+  <p class="portal-note" style="margin-top:20px">Registration and login use Supabase Authentication. Community posts, profiles and moderation are not connected yet.</p>
 </section>
 
 <section class="section" id="about">
@@ -1074,5 +1092,102 @@ footer p + p { margin-top: 6px; }
   <p>© 2026 KINDO Community. All rights reserved.</p>
 </footer>
 
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(() => {
+  const { createClient } = window.supabase;
+  const supabase = createClient("https://dihjhppoefevhozvqoyw.supabase.co", "sb_publishable_6uA1fYnP9oub15bAebpQhw_wZCYP9iI");
+  const $ = (id) => document.getElementById(id);
+  const show = (id, message, error = false) => {
+    const el = $(id);
+    if (!el) return;
+    el.textContent = message;
+    el.style.color = error ? "#b42318" : "#167b65";
+    el.setAttribute("role", "status");
+  };
+  const setBusy = (form, busy) => {
+    if (!form) return;
+    form.querySelectorAll("button").forEach((b) => b.disabled = busy);
+  };
+
+  const registerForm = $("kindo-register-form");
+  if (registerForm) registerForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    setBusy(registerForm, true);
+    const name = $("kindo-name").value.trim();
+    const email = $("kindo-register-email").value.trim();
+    const password = $("kindo-register-password").value;
+    const consent = $("kindo-consent").checked;
+    if (!consent) {
+      show("kindo-register-message", "Please accept the Community Guidelines and Privacy Notice.", true);
+      setBusy(registerForm, false);
+      return;
+    }
+    const { error } = await supabase.auth.signUp({
+      email, password,
+      options: {
+        data: { full_name: name },
+        emailRedirectTo: "https://kindocommunity.github.io/"
+      }
+    });
+    if (error) show("kindo-register-message", error.message, true);
+    else show("kindo-register-message", "Account request received. Check your email and confirm your address before signing in.");
+    setBusy(registerForm, false);
+  });
+
+  const loginForm = $("kindo-login-form");
+  if (loginForm) loginForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    setBusy(loginForm, true);
+    const { error } = await supabase.auth.signInWithPassword({
+      email: $("kindo-login-email").value.trim(),
+      password: $("kindo-login-password").value
+    });
+    if (error) show("kindo-login-message", error.message, true);
+    else show("kindo-login-message", "You are signed in.");
+    setBusy(loginForm, false);
+  });
+
+  const resetButton = $("kindo-reset-password");
+  if (resetButton) resetButton.addEventListener("click", async () => {
+    const email = $("kindo-login-email").value.trim();
+    if (!email) {
+      show("kindo-login-message", "Enter your email address first, then choose Forgot password.", true);
+      return;
+    }
+    resetButton.disabled = true;
+    const { error } = await supabase.auth.resetPasswordForEmail(email, {
+      redirectTo: "https://kindocommunity.github.io/"
+    });
+    if (error) show("kindo-login-message", error.message, true);
+    else show("kindo-login-message", "If an account exists for this address, a password reset email will be sent.");
+    resetButton.disabled = false;
+  });
+
+  const logoutButton = $("kindo-logout");
+  if (logoutButton) logoutButton.addEventListener("click", async () => {
+    const { error } = await supabase.auth.signOut();
+    if (error) show("kindo-account-message", error.message, true);
+  });
+
+  async function renderSession() {
+    const { data: { session } } = await supabase.auth.getSession();
+    const signedIn = !!session;
+    const account = $("kindo-account-panel");
+    const login = $("kindo-login-panel");
+    const dashboard = $("kindo-dashboard-panel");
+    if (account) account.hidden = !signedIn;
+    if (login) login.hidden = signedIn;
+    if (dashboard) dashboard.hidden = !signedIn;
+    if (signedIn) {
+      const email = $("kindo-account-email");
+      if (email) email.textContent = session.user.email || "";
+    }
+  }
+  supabase.auth.onAuthStateChange(() => renderSession());
+  renderSession();
+})();
+</script>
 </body>
 </html>
