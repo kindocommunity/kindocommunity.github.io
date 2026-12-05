@@ -11,7 +11,7 @@ header{background:#fff;border-bottom:1px solid var(--line)}.wrap{width:min(1080p
 .pill,.tag{display:inline-block;background:var(--pale);color:var(--green);padding:4px 12px;border-radius:30px;font-size:12px}
 .layout{display:grid;grid-template-columns:1.7fr 1fr;gap:22px;padding-bottom:48px}.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px;margin-bottom:16px}h2{font-size:19px;margin:0 0 12px}.post{border-top:1px solid var(--line);padding-top:16px;margin-top:16px}.post h3{margin:0 0 5px;font-size:17px}
 button{border:0;border-radius:9px;padding:10px 16px;background:var(--green);color:white;font:inherit}button:disabled,input:disabled,textarea:disabled{opacity:.55}
-input,textarea{width:100%;padding:11px;border:1px solid var(--line);border-radius:9px;font:inherit;margin:6px 0 12px;background:#fff}.notice{background:#fff8e8;border:1px solid #f1dfb5;border-radius:12px;padding:12px;color:#73591e;font-size:13px}
+input,textarea,select{width:100%;padding:11px;border:1px solid var(--line);border-radius:9px;font:inherit;margin:6px 0 12px;background:#fff}.notice{background:#fff8e8;border:1px solid #f1dfb5;border-radius:12px;padding:12px;color:#73591e;font-size:13px}
 footer{border-top:1px solid var(--line);padding:22px 0;color:var(--muted);font-size:13px}
 @media(max-width:760px){.layout{grid-template-columns:1fr}nav{align-items:flex-start;flex-direction:column}}
 </style></head>
@@ -30,7 +30,8 @@ footer{border-top:1px solid var(--line);padding:22px 0;color:var(--muted);font-s
 <label><input id="kindo-consent" type="checkbox" required style="width:auto"> I agree to the Community Guidelines and Privacy Notice.</label>
 <button type="submit">Create Account</button><p id="kindo-register-message" class="muted" aria-live="polite"></p>
 </form></div>
-<div class="card" id="share"><h2>Submit an Activity or Idea</h2><p class="muted">This feature will be enabled after registration and the content management system are ready.</p><label>Activity title</label><input disabled placeholder="A short, clear title"><label>Activity description and outcome</label><textarea disabled rows="4" placeholder="What was done? Who took part? What was the result?"></textarea><button disabled>Submit for Review</button></div></section>
+<div class="card" id="share"><h2>Submit a Story, Activity or Idea</h2><p class="muted">Your contribution is sent privately to the moderation queue. It becomes public only after approval.</p><div id="kindo-submit-guest" class="muted">Please sign in to submit a contribution.</div><div id="kindo-submit-panel" hidden><form id="kindo-post-form"><label for="kindo-post-category">Content type</label><select id="kindo-post-category" required><option>Community Story</option><option>Community Activity</option><option>Idea</option><option>Help Request</option></select><label for="kindo-post-title">Title</label><input id="kindo-post-title" required minlength="5" maxlength="140" placeholder="Give your contribution a clear title"><label for="kindo-post-content">Description</label><textarea id="kindo-post-content" required minlength="20" maxlength="10000" rows="6" placeholder="Explain what happened, who participated and what result or impact was achieved."></textarea><button type="submit">Submit for Review</button><p id="kindo-post-message" class="muted" aria-live="polite"></p></form><h3 style="margin-top:20px">My Submissions</h3><div id="kindo-my-posts" class="muted">Your submissions will appear here.</div></div></div>
+<div class="card" id="approved-contributions"><h2>Approved Community Contributions</h2><div id="kindo-public-posts" class="muted">Loading approved contributions…</div></div></section>
 <aside>
 <div class="card" id="login"><h2>Member Login</h2><p class="muted">Sign in to access your member account.</p>
 <div id="kindo-login-panel"><form id="kindo-login-form">
@@ -40,7 +41,7 @@ footer{border-top:1px solid var(--line);padding:22px 0;color:var(--muted);font-s
 <button id="kindo-reset-password" type="button" style="background:#647780">Forgot password?</button></div>
 <p id="kindo-login-message" class="muted" aria-live="polite"></p>
 <div id="kindo-account-panel" hidden><p>You are signed in as <strong id="kindo-account-email"></strong>.</p><button id="kindo-logout" type="button">Sign Out</button><p id="kindo-account-message" class="muted" aria-live="polite"></p></div></div>
-<div class="card"><h2>Member Dashboard</h2><div id="kindo-dashboard-panel" hidden><p>Your account is active. Story submissions and profile management are not connected yet.</p></div><p id="kindo-dashboard-guest" class="muted">Sign in to view your account status. Story submissions and profile management are not connected yet.</p></div><div class="card"><h2>Publishing Principles</h2><ul class="muted"><li>Every post is reviewed before publication.</li><li>Images remain private until approval.</li><li>Reports should be clear and verifiable.</li><li>Moderation decisions will be recorded and open to review.</li></ul></div><div class="notice">This page is currently a user-interface preview. Login, registration, post submission and moderation are not yet connected to a database or authentication system.</div></aside></div></main>
+<div class="card"><h2>Member Dashboard</h2><div id="kindo-dashboard-panel" hidden><p>Your account is active. Story submissions and profile management are not connected yet.</p></div><p id="kindo-dashboard-guest" class="muted">Sign in to view your account status. Story submissions and profile management are not connected yet.</p></div><div class="card"><h2>Publishing Principles</h2><ul class="muted"><li>Every post is reviewed before publication.</li><li>Images remain private until approval.</li><li>Reports should be clear and verifiable.</li><li>Moderation decisions will be recorded and open to review.</li></ul></div><div class="notice">Members can submit contributions for review. Only approved contributions are displayed publicly.</div></aside></div></main>
 <footer><div class="wrap">KINDO — Kindness in Action, Responsibility Together</div></footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -49,6 +50,24 @@ footer{border-top:1px solid var(--line);padding:22px 0;color:var(--muted);font-s
  const $ = id => document.getElementById(id);
  const show = (id,msg,error=false) => {const e=$(id);if(e){e.textContent=msg;e.style.color=error?"#b42318":"#167b65";e.setAttribute("role","status");}};
  const busy = (f,v) => f && f.querySelectorAll("button").forEach(b=>b.disabled=v);
+ function renderPostList(containerId,posts,own=false){
+  const box=$(containerId);if(!box)return;box.replaceChildren();
+  if(!posts||!posts.length){const p=document.createElement("p");p.textContent=own?"You have not submitted anything yet.":"No approved contributions have been published yet.";box.appendChild(p);return;}
+  posts.forEach(post=>{const article=document.createElement("article");article.className="post";const tag=document.createElement("span");tag.className="tag";tag.textContent=own?post.status:post.category;const h=document.createElement("h3");h.textContent=post.title;const p=document.createElement("p");p.className="muted";p.textContent=post.content;const d=document.createElement("p");d.className="muted";d.textContent=new Date(post.created_at).toLocaleDateString();article.append(tag,h,p,d);box.appendChild(article);});
+ }
+ async function loadCommunityPosts(user){
+  const pub=await supabase.from("kindo_posts").select("id,title,category,content,created_at").eq("status","published").order("published_at",{ascending:false}).limit(30);
+  if(pub.error)show("kindo-public-posts","Could not load approved contributions. Please try again later.",true);else renderPostList("kindo-public-posts",pub.data,false);
+  if(user){const own=await supabase.from("kindo_posts").select("id,title,category,content,status,created_at").eq("author_id",user.id).order("created_at",{ascending:false}).limit(30);if(own.error)show("kindo-my-posts","Could not load your submissions: "+own.error.message,true);else renderPostList("kindo-my-posts",own.data,true);}
+ }
+ const postForm=$("kindo-post-form");
+ if(postForm)postForm.addEventListener("submit",async e=>{
+  e.preventDefault();const {data:{user}}=await supabase.auth.getUser();if(!user){show("kindo-post-message","Please sign in before submitting.",true);return;}
+  busy(postForm,true);
+  const {error}=await supabase.from("kindo_posts").insert({author_id:user.id,category:$("kindo-post-category").value,title:$("kindo-post-title").value.trim(),content:$("kindo-post-content").value.trim(),status:"pending"});
+  if(error)show("kindo-post-message","Submission failed: "+error.message,true);else{show("kindo-post-message","Your contribution has been received and is awaiting moderator review.");postForm.reset();await loadCommunityPosts(user);}
+  busy(postForm,false);
+ });
  const reg=$("kindo-register-form");
  if(reg) reg.addEventListener("submit",async e=>{
   e.preventDefault();busy(reg,true);
@@ -75,7 +94,10 @@ footer{border-top:1px solid var(--line);padding:22px 0;color:var(--muted);font-s
   if($("kindo-login-panel"))$("kindo-login-panel").hidden=yes;
   if($("kindo-dashboard-panel"))$("kindo-dashboard-panel").hidden=!yes;
   if($("kindo-dashboard-guest"))$("kindo-dashboard-guest").hidden=yes;
+  if($("kindo-submit-panel"))$("kindo-submit-panel").hidden=!yes;
+  if($("kindo-submit-guest"))$("kindo-submit-guest").hidden=yes;
   if(yes&&$("kindo-account-email"))$("kindo-account-email").textContent=session.user.email||"";
+  await loadCommunityPosts(yes?session.user:null);
  }
  supabase.auth.onAuthStateChange(()=>render());render();
 })();
