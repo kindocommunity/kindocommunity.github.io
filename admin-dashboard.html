@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#081B36">
+<title>KINDO Admin Dashboard</title>
+<style>
+:root{--navy:#081b36;--navy2:#102b4b;--gold:#f4c542;--green:#25845d;--paper:#f3f6fa;--white:#fff;--ink:#1d2b3c;--muted:#68788b;--line:#e3e9f0;--red:#a33d3d}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.6 Inter,Arial,sans-serif}a{color:inherit;text-decoration:none}button,input,select{font:inherit}.top{background:var(--navy);color:#fff}.wrap{width:min(1120px,92%);margin:auto}.bar{min-height:70px;display:flex;align-items:center;justify-content:space-between;gap:15px}.brand{font-size:22px;font-weight:800;letter-spacing:2px}.bar nav{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;color:#e3eaf3}.hero{margin:28px 0 20px;padding:26px 30px;border-radius:17px;background:linear-gradient(120deg,var(--navy),var(--navy2));color:#fff}.hero small{color:#bce4c9;font-weight:800;letter-spacing:2px}.hero h1{font-size:clamp(26px,4vw,36px);margin:7px 0}.hero p{margin:0;color:#d5dfeb}.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin:18px 0}.stat,.panel{background:var(--white);border:1px solid var(--line);border-radius:14px;padding:19px;box-shadow:0 6px 22px rgba(8,27,54,.045)}.stat span{display:block;color:var(--muted);font-size:12px;font-weight:700}.stat strong{display:block;color:var(--navy);font-size:30px;margin-top:3px}.panel{margin:16px 0}.heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}.heading h2{margin:0;color:var(--navy);font-size:19px}.muted{color:var(--muted);font-size:13px}.filters{display:flex;gap:9px;flex-wrap:wrap;margin:12px 0}.filters input,.filters select{padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:#fff;min-width:180px}.post{border-top:1px solid var(--line);padding:17px 0}.post h3{margin:7px 0;color:var(--navy);font-size:17px}.post p{margin:6px 0;overflow-wrap:anywhere}.tag{display:inline-block;background:#eaf5ee;color:#27734a;border-radius:20px;padding:3px 9px;font-size:11px;font-weight:700}.meta{font-size:12px;color:var(--muted)}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:11px}.btn{border:0;border-radius:8px;padding:9px 13px;background:var(--green);color:#fff;font-weight:700;cursor:pointer}.btn:disabled{opacity:.55;cursor:not-allowed}.secondary{background:#64748b}.danger{background:var(--red)}.notice{padding:15px;border-radius:10px;background:#fff8e7;color:#765c20;border:1px solid #f1e2b9}.error{color:#b42318}.empty{padding:15px 0;color:var(--muted);font-size:13px}[hidden]{display:none!important}
+@media(max-width:720px){.cards{grid-template-columns:repeat(2,1fr)}.bar{padding:12px 0;align-items:flex-start;flex-direction:column}.hero{padding:23px 20px}}@media(max-width:380px){.cards{grid-template-columns:1fr 1fr}.stat{padding:14px}.stat strong{font-size:25px}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap bar"><a class="brand" href="index.html">KINDO · ADMIN</a><nav><a href="community.html">Community</a><a href="member-dashboard.html">Member Dashboard</a><button class="btn secondary" id="signout" type="button" hidden>Sign Out</button></nav></div></header>
+<main class="wrap">
+<section class="hero"><small>PRIVATE CONTROL CENTER</small><h1>Administrator Dashboard</h1><p>Review contributions, monitor publishing activity and keep community content accountable.</p></section>
+<div id="access-state" class="panel"><p class="muted">Checking your account permissions…</p></div>
+<div id="admin-app" hidden>
+<section class="cards" aria-label="Community statistics">
+<div class="stat"><span>All submissions</span><strong id="stat-total">—</strong></div>
+<div class="stat"><span>Awaiting review</span><strong id="stat-pending">—</strong></div>
+<div class="stat"><span>Published</span><strong id="stat-published">—</strong></div>
+<div class="stat"><span>Rejected</span><strong id="stat-rejected">—</strong></div>
+</section>
+<section class="panel"><div class="heading"><h2>Pending Contributions</h2><button class="btn secondary" id="refresh" type="button">Refresh</button></div><p class="muted">Approve only contributions that meet the community publishing principles. Rejected posts remain recorded.</p><div id="pending-list" class="muted">Loading…</div></section>
+<section class="panel"><div class="heading"><h2>Published Contributions</h2></div><div id="published-list" class="muted">Loading…</div></section>
+<section class="panel"><div class="heading"><h2>Rejected Contributions</h2></div><div id="rejected-list" class="muted">Loading…</div></section>
+<section class="panel"><h2 style="margin:0;color:var(--navy);font-size:18px">Administration boundaries</h2><p class="muted">This dashboard currently manages community posts only. Member account listing, suspension, comment moderation, reports and audit history require additional protected database functions and will not be simulated here.</p><p id="admin-message" class="muted" aria-live="polite"></p></section>
+</div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(() => {
+ const supabase=window.supabase.createClient("https://dihjhppoefevhozvqoyw.supabase.co","sb_publishable_6uA1fYnP9oub15bAebpQhw_wZCYP9iI");
+ const $=id=>document.getElementById(id);
+ const say=(m,bad=false)=>{const e=$("admin-message");e.textContent=m;e.className=bad?"muted error":"muted";};
+ const date=v=>v?new Date(v).toLocaleString():"—";
+ function makePost(post,status){
+  const article=document.createElement("article");article.className="post";
+  const tag=document.createElement("span");tag.className="tag";tag.textContent=post.category;
+  const title=document.createElement("h3");title.textContent=post.title;
+  const body=document.createElement("p");body.textContent=post.content;
+  const meta=document.createElement("p");meta.className="meta";meta.textContent="Submitted: "+date(post.created_at)+" · Member ID: "+post.author_id;
+  article.append(tag,title,body,meta);
+  const actions=document.createElement("div");actions.className="actions";
+  if(status==="pending"){
+   const approve=document.createElement("button");approve.className="btn";approve.textContent="Approve & Publish";approve.onclick=()=>changeStatus(post,"published",approve);
+   const reject=document.createElement("button");reject.className="btn danger";reject.textContent="Reject";reject.onclick=()=>changeStatus(post,"rejected",reject);
+   actions.append(approve,reject);
+  }else if(status==="published"){
+   const unpublish=document.createElement("button");unpublish.className="btn secondary";unpublish.textContent="Return to review";unpublish.onclick=()=>changeStatus(post,"pending",unpublish);
+   const del=document.createElement("button");del.className="btn danger";del.textContent="Delete permanently";del.onclick=()=>deletePost(post,del);
+   actions.append(unpublish,del);
+  }else{
+   const restore=document.createElement("button");restore.className="btn secondary";restore.textContent="Return to review";restore.onclick=()=>changeStatus(post,"pending",restore);
+   actions.append(restore);
+  }
+  article.append(actions);return article;
+ }
+ function fillList(id,rows,status){
+  const box=$(id);box.replaceChildren();
+  if(!rows.length){const p=document.createElement("p");p.className="empty";p.textContent="No "+status+" contributions.";box.append(p);return;}
+  rows.forEach(p=>box.append(makePost(p,status)));
+ }
+ async function changeStatus(post,status,button){
+  const promptText=status==="published"?"Publish this contribution?":status==="rejected"?"Reject this contribution?":"Return this contribution to the review queue?";
+  if(!window.confirm(promptText))return;
+  button.disabled=true;
+  const {error}=await supabase.from("kindo_posts").update({status,published_at:status==="published"?new Date().toISOString():null,updated_at:new Date().toISOString()}).eq("id",post.id).eq("status",post.status);
+  if(error){say("Action failed: "+error.message,true);button.disabled=false;return;}
+  say("Contribution status updated.");await loadData();
+ }
+ async function deletePost(post,button){
+  if(!window.confirm('Permanently delete "'+post.title+'"? This cannot be undone.'))return;
+  button.disabled=true;
+  const {error}=await supabase.from("kindo_posts").delete().eq("id",post.id).eq("status","published");
+  if(error){say("Delete failed: "+error.message,true);button.disabled=false;return;}
+  say("Contribution permanently deleted.");await loadData();
+ }
+ async function loadData(){
+  $("refresh").disabled=true;
+  const results=await Promise.all(["pending","published","rejected"].map(status=>supabase.from("kindo_posts").select("id,title,category,content,status,created_at,published_at,author_id").eq("status",status).order("created_at",{ascending:status==="pending"}).limit(200)));
+  const errors=results.filter(r=>r.error);
+  if(errors.length){say("Some data could not be loaded: "+errors.map(x=>x.error.message).join(" · "),true);$("refresh").disabled=false;return;}
+  const [pending,published,rejected]=results.map(r=>r.data||[]);
+  $("stat-total").textContent=pending.length+published.length+rejected.length;
+  $("stat-pending").textContent=pending.length;$("stat-published").textContent=published.length;$("stat-rejected").textContent=rejected.length;
+  fillList("pending-list",pending,"pending");fillList("published-list",published,"published");fillList("rejected-list",rejected,"rejected");
+  $("refresh").disabled=false;
+ }
+ async function start(){
+  const {data:{session}}=await supabase.auth.getSession();
+  if(!session){$("access-state").innerHTML='<p>You are not signed in.</p><p class="muted">Sign in through the KINDO Community page, then return here.</p><a class="btn" href="community.html#login">Go to Member Login</a>';return;}
+  const {data:isAdmin,error}=await supabase.rpc("is_kindo_admin");
+  if(error||!isAdmin){$("access-state").innerHTML='<p class="error">Access denied.</p><p class="muted">This account does not have administrator permissions.</p><a href="community.html">Return to Community</a>';return;}
+  $("access-state").hidden=true;$("admin-app").hidden=false;$("signout").hidden=false;
+  await loadData();
+ }
+ $("refresh").addEventListener("click",loadData);
+ $("signout").addEventListener("click",async()=>{const {error}=await supabase.auth.signOut();if(error)say(error.message,true);else location.href="community.html";});
+ supabase.auth.onAuthStateChange(()=>{start();});
+ start();
+})();
+</script>
+</body></html>
