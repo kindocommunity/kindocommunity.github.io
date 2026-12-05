@@ -379,6 +379,8 @@ footer p + p { margin-top: 6px; }
 
   .quote { font-size: 17px; }
 }
+
+.portal-accordion{max-width:950px;margin:34px auto 0;text-align:left}.portal-accordion details{background:#fff;border:1px solid #E2E8F0;border-radius:10px;margin:0 0 12px;padding:0 22px;box-shadow:0 3px 14px rgba(8,27,54,.04)}.portal-accordion summary{cursor:pointer;list-style:none;padding:18px 34px 18px 0;color:var(--navy);font-weight:bold;font-size:17px;position:relative}.portal-accordion summary::-webkit-details-marker{display:none}.portal-accordion summary:after{content:'+';position:absolute;right:4px;top:14px;color:var(--green);font-size:24px}.portal-accordion details[open] summary:after{content:'−'}.portal-accordion details>p,.portal-accordion details>ul,.portal-accordion details>ol{color:var(--muted);padding:0 0 16px 22px}.portal-accordion details>label{display:block;text-align:left;margin-top:8px}.portal-accordion details>input,.portal-accordion details>textarea{display:block;width:100%;margin:6px 0 14px;padding:12px;border:1px solid #D7E0E9;border-radius:6px;font:inherit}.portal-accordion details>button{margin:8px 0 18px;padding:11px 18px;border:0;border-radius:6px;background:var(--green);color:white;font:inherit}.portal-accordion button:disabled,.portal-accordion input:disabled,.portal-accordion textarea:disabled{opacity:.6;cursor:not-allowed}.portal-post{border-top:1px solid #E2E8F0;padding:16px 0}.portal-post h3{color:var(--navy);margin:7px 0}.portal-post p{color:var(--muted)}.portal-tag{display:inline-block;background:#EAF5E7;color:#347C27;border-radius:20px;padding:3px 10px;font-size:12px}.portal-note{color:var(--muted);font-size:13px}
 </style>
 </head>
 
@@ -393,7 +395,7 @@ footer p + p { margin-top: 6px; }
 
   <nav>
     <a href="#about">About</a>
-    <a href="community.html">Community</a>
+    <a href="#community-portal">Community</a>
     <a href="#join">How to Join</a>
     <a href="#register">Register</a>
     <a href="#why">Why KINDO</a>
@@ -421,26 +423,57 @@ footer p + p { margin-top: 6px; }
   <a class="hero-button" href="community.html">Explore the Community</a>
 </section>
 
-<section class="section highlight" id="register">
-  <h2>Become a KINDO Member</h2>
+<section class="section highlight" id="community-portal">
+  <h2>Explore the KINDO Community</h2>
   <div class="accent"></div>
-  <p class="section-intro">Registration is not open yet. We are preparing a secure account system before collecting personal information.</p>
-  <div class="coin-box">
-    <h3>Create Your KINDO Account</h3>
-    <p>Membership registration will take place right here on the main website. The form below is a preview and is not connected to a secure account system yet.</p>
-    <form>
-      <label for="reg-name">Full name</label>
-      <input id="reg-name" type="text" placeholder="Enter your full name" disabled>
-      <label for="reg-email">Email address</label>
-      <input id="reg-email" type="email" placeholder="name@example.com" disabled>
-      <label for="reg-password">Create password</label>
-      <input id="reg-password" type="password" placeholder="Create a secure password" disabled>
-      <label for="reg-confirm">Confirm password</label>
-      <input id="reg-confirm" type="password" placeholder="Enter your password again" disabled>
-      <p style="font-size:13px;color:var(--muted);margin:12px 0;">Your information will only be collected after secure registration and privacy protections are in place.</p>
-      <button class="hero-button" type="button" disabled style="border:0;cursor:not-allowed;">Registration Coming Soon</button>
-    </form>
+  <p class="section-intro">Explore the community features below. Open any section to learn how it will work when the platform launches.</p>
+  <div class="portal-accordion">
+    <details id="community-stories">
+      <summary>Community Stories and Activities</summary>
+      <article class="portal-post"><span class="portal-tag">Community Cooperation</span><h3>One Book, New Opportunities</h3><p>Demo: Neighbors collected books in good condition so that more children could have access to them.</p></article>
+      <article class="portal-post"><span class="portal-tag">Shared Responsibility</span><h3>A Cleaner Street Is Everyone’s Responsibility</h3><p>Demo: Neighbors organized a cleanup of a shared public space and documented the results.</p></article>
+      <p class="portal-note">These are demonstration stories, not reports of verified KINDO activities.</p>
+    </details>
+    <details id="membership-steps">
+      <summary>How to Join</summary>
+      <ol><li>Read the community guidelines and decide whether KINDO’s principles match your values.</li><li>Create an account when secure registration opens.</li><li>Verify your email and complete your optional member profile.</li><li>Sign in to share ideas, stories and activity reports.</li><li>Track each submission while moderators review it before public publication.</li></ol>
+    </details>
+    <details id="register">
+      <summary>Register — Create a Member Account</summary>
+      <p>Registration is not open yet. This preview does not collect personal information.</p>
+      <label>Full name</label><input type="text" disabled placeholder="Your name">
+      <label>Email address</label><input type="email" disabled placeholder="name@example.com">
+      <label>Create a password</label><input type="password" disabled placeholder="At least 8 characters">
+      <label><input type="checkbox" disabled style="display:inline-block;width:auto"> I agree to the Community Guidelines and Privacy Notice.</label>
+      <button type="button" disabled>Create Account — Coming Soon</button>
+    </details>
+    <details id="member-login">
+      <summary>Member Login</summary>
+      <p>Sign in will allow members to submit activities and track their posts.</p>
+      <label>Email address</label><input type="email" disabled placeholder="name@example.com">
+      <label>Password</label><input type="password" disabled placeholder="Password">
+      <button type="button" disabled>Log In — Coming Soon</button>
+      <p class="portal-note">Password recovery will use a secure email link after the account system is connected. Login is not active yet.</p>
+    </details>
+    <details id="member-dashboard">
+      <summary>Member Dashboard</summary>
+      <p>After signing in, members are expected to be able to:</p>
+      <ul><li>View and update their profile.</li><li>Submit stories, ideas and activity reports.</li><li>See whether each submission is pending, approved or needs changes.</li><li>Read moderator feedback and manage their submissions.</li></ul>
+      <p class="portal-note">The dashboard is planned and is not active in this preview.</p>
+    </details>
+    <details id="submit-activity">
+      <summary>Submit a Story, Activity or Idea</summary>
+      <p>This feature will be enabled after secure registration and the content management system are ready.</p>
+      <label>Activity title</label><input disabled placeholder="A short, clear title">
+      <label>Activity description and outcome</label><textarea disabled rows="4" placeholder="What was done? Who took part? What was the result?"></textarea>
+      <button type="button" disabled>Submit for Review — Coming Soon</button>
+    </details>
+    <details id="publishing-principles">
+      <summary>Publishing and Moderation Principles</summary>
+      <ul><li>Every post is reviewed before publication.</li><li>Images remain private until approval.</li><li>Reports should be clear and verifiable.</li><li>Moderation decisions will be recorded and open to review.</li></ul>
+    </details>
   </div>
+  <p class="portal-note" style="margin-top:20px">Important: Registration, login, submissions and moderation are not connected to a database or secure account system yet. No personal information is collected on this preview site.</p>
 </section>
 
 <section class="section" id="about">
