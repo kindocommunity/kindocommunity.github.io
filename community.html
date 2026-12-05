@@ -21,8 +21,63 @@ footer{border-top:1px solid var(--line);padding:22px 0;color:var(--muted);font-s
 <div class="layout"><section><div class="card" id="stories"><h2>Community Stories and Activities</h2><p class="muted">Demonstration content. Real posts will appear after the platform is launched and approved by moderators.</p>
 <article class="post"><span class="tag">Community Cooperation</span><h3>One Book, New Opportunities</h3><p class="muted">Demo: Neighbors collected books in good condition so that more children could have access to them.</p></article>
 <article class="post"><span class="tag">Shared Responsibility</span><h3>A Cleaner Street Is Everyone’s Responsibility</h3><p class="muted">Demo: Neighbors organized a cleanup of a shared public space and documented the results.</p></article></div>
-<div class="card" id="register"><h2>Create a Member Account</h2><p class="muted">Registration preview — the secure account service has not been connected yet.</p><label>Full name</label><input disabled placeholder="Your name"><label>Email address</label><input type="email" disabled placeholder="name@example.com"><label>Create a password</label><input type="password" disabled placeholder="At least 8 characters"><label><input type="checkbox" disabled style="width:auto"> I agree to the Community Guidelines and Privacy Notice.</label><button disabled>Create Account</button><p class="muted">After launch, you will receive an email verification link before your account becomes active.</p></div>
+
+<div class="card" id="register"><h2>Create a Member Account</h2><p class="muted">Create an account with your email address. Email confirmation is required.</p>
+<form id="kindo-register-form">
+<label for="kindo-name">Full name</label><input id="kindo-name" required maxlength="80" autocomplete="name" placeholder="Your name">
+<label for="kindo-register-email">Email address</label><input id="kindo-register-email" type="email" required autocomplete="email" placeholder="name@example.com">
+<label for="kindo-register-password">Create a password</label><input id="kindo-register-password" type="password" minlength="8" required autocomplete="new-password" placeholder="At least 8 characters">
+<label><input id="kindo-consent" type="checkbox" required style="width:auto"> I agree to the Community Guidelines and Privacy Notice.</label>
+<button type="submit">Create Account</button><p id="kindo-register-message" class="muted" aria-live="polite"></p>
+</form></div>
 <div class="card" id="share"><h2>Submit an Activity or Idea</h2><p class="muted">This feature will be enabled after registration and the content management system are ready.</p><label>Activity title</label><input disabled placeholder="A short, clear title"><label>Activity description and outcome</label><textarea disabled rows="4" placeholder="What was done? Who took part? What was the result?"></textarea><button disabled>Submit for Review</button></div></section>
-<aside><div class="card" id="login"><h2>Member Login</h2><p class="muted">Sign in to submit activities and track the status of your posts.</p><label>Email</label><input type="email" disabled placeholder="name@example.com"><label>Password</label><input type="password" disabled placeholder="Password"><button disabled>Log In</button><p class="muted">Forgot your password? Password recovery will use a secure email link after the account system is connected. Registration and login are currently unavailable.</p></div>
-<div class="card"><h2>Member Dashboard</h2><p class="muted">After signing in, members are expected to be able to:</p><ul class="muted"><li>View and update their profile.</li><li>Submit stories, ideas and activity reports.</li><li>See whether each submission is pending, approved or needs changes.</li><li>Read moderator feedback and manage their own submissions.</li></ul><p class="muted">The dashboard is planned and is not active in this preview.</p></div><div class="card"><h2>Publishing Principles</h2><ul class="muted"><li>Every post is reviewed before publication.</li><li>Images remain private until approval.</li><li>Reports should be clear and verifiable.</li><li>Moderation decisions will be recorded and open to review.</li></ul></div><div class="notice">This page is currently a user-interface preview. Login, registration, post submission and moderation are not yet connected to a database or authentication system.</div></aside></div></main>
-<footer><div class="wrap">KINDO — Kindness in Action, Responsibility Together</div></footer></body></html>
+<aside>
+<div class="card" id="login"><h2>Member Login</h2><p class="muted">Sign in to access your member account.</p>
+<div id="kindo-login-panel"><form id="kindo-login-form">
+<label for="kindo-login-email">Email</label><input id="kindo-login-email" type="email" required autocomplete="email" placeholder="name@example.com">
+<label for="kindo-login-password">Password</label><input id="kindo-login-password" type="password" required autocomplete="current-password" placeholder="Password">
+<button type="submit">Log In</button></form>
+<button id="kindo-reset-password" type="button" style="background:#647780">Forgot password?</button></div>
+<p id="kindo-login-message" class="muted" aria-live="polite"></p>
+<div id="kindo-account-panel" hidden><p>You are signed in as <strong id="kindo-account-email"></strong>.</p><button id="kindo-logout" type="button">Sign Out</button><p id="kindo-account-message" class="muted" aria-live="polite"></p></div></div>
+<div class="card"><h2>Member Dashboard</h2><div id="kindo-dashboard-panel" hidden><p>Your account is active. Story submissions and profile management are not connected yet.</p></div><p id="kindo-dashboard-guest" class="muted">Sign in to view your account status. Story submissions and profile management are not connected yet.</p></div><div class="card"><h2>Publishing Principles</h2><ul class="muted"><li>Every post is reviewed before publication.</li><li>Images remain private until approval.</li><li>Reports should be clear and verifiable.</li><li>Moderation decisions will be recorded and open to review.</li></ul></div><div class="notice">This page is currently a user-interface preview. Login, registration, post submission and moderation are not yet connected to a database or authentication system.</div></aside></div></main>
+<footer><div class="wrap">KINDO — Kindness in Action, Responsibility Together</div></footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(() => {
+ const supabase = window.supabase.createClient("https://dihjhppoefevhozvqoyw.supabase.co","sb_publishable_6uA1fYnP9oub15bAebpQhw_wZCYP9iI");
+ const $ = id => document.getElementById(id);
+ const show = (id,msg,error=false) => {const e=$(id);if(e){e.textContent=msg;e.style.color=error?"#b42318":"#167b65";e.setAttribute("role","status");}};
+ const busy = (f,v) => f && f.querySelectorAll("button").forEach(b=>b.disabled=v);
+ const reg=$("kindo-register-form");
+ if(reg) reg.addEventListener("submit",async e=>{
+  e.preventDefault();busy(reg,true);
+  if(!$("kindo-consent").checked){show("kindo-register-message","Please accept the Community Guidelines and Privacy Notice.",true);busy(reg,false);return;}
+  const {error}=await supabase.auth.signUp({email:$("kindo-register-email").value.trim(),password:$("kindo-register-password").value,options:{data:{full_name:$("kindo-name").value.trim()},emailRedirectTo:"https://kindocommunity.github.io/"}});
+  show("kindo-register-message",error?error.message:"Account request received. Check your email and confirm your address before signing in.",!!error);busy(reg,false);
+ });
+ const login=$("kindo-login-form");
+ if(login) login.addEventListener("submit",async e=>{
+  e.preventDefault();busy(login,true);
+  const {error}=await supabase.auth.signInWithPassword({email:$("kindo-login-email").value.trim(),password:$("kindo-login-password").value});
+  show("kindo-login-message",error?error.message:"You are signed in.",!!error);busy(login,false);
+ });
+ const reset=$("kindo-reset-password");
+ if(reset) reset.addEventListener("click",async()=>{
+  const email=$("kindo-login-email").value.trim();if(!email){show("kindo-login-message","Enter your email address first, then choose Forgot password.",true);return;}
+  reset.disabled=true;const {error}=await supabase.auth.resetPasswordForEmail(email,{redirectTo:"https://kindocommunity.github.io/"});
+  show("kindo-login-message",error?error.message:"If an account exists for this address, a password reset email will be sent.",!!error);reset.disabled=false;
+ });
+ const logout=$("kindo-logout");
+ if(logout) logout.addEventListener("click",async()=>{const {error}=await supabase.auth.signOut();if(error)show("kindo-account-message",error.message,true);});
+ async function render(){const {data:{session}}=await supabase.auth.getSession();const yes=!!session;
+  if($("kindo-account-panel"))$("kindo-account-panel").hidden=!yes;
+  if($("kindo-login-panel"))$("kindo-login-panel").hidden=yes;
+  if($("kindo-dashboard-panel"))$("kindo-dashboard-panel").hidden=!yes;
+  if($("kindo-dashboard-guest"))$("kindo-dashboard-guest").hidden=yes;
+  if(yes&&$("kindo-account-email"))$("kindo-account-email").textContent=session.user.email||"";
+ }
+ supabase.auth.onAuthStateChange(()=>render());render();
+})();
+</script>
+</body></html>
