@@ -1,48 +1,140 @@
 <!doctype html>
 <html lang="en" dir="ltr">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>KINDO | Community</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#081B36">
+<title>KINDO Community | Kindness in Action</title>
+<meta name="description" content="Share community stories, practical initiatives and meaningful actions with KINDO.">
 <style>
-:root{--ink:#172b35;--muted:#647780;--line:#e4ebed;--paper:#f5f8f8;--green:#167b65;--pale:#e8f4ef}
-*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:Arial,Helvetica,sans-serif;line-height:1.8}
-header{background:#fff;border-bottom:1px solid var(--line)}.wrap{width:min(1080px,92%);margin:auto}nav{display:flex;align-items:center;justify-content:space-between;padding:16px 0;gap:16px}.brand{font-size:24px;font-weight:800;color:var(--green)}nav a{color:var(--ink);text-decoration:none;margin-inline-end:18px;font-size:14px}
-.hero{padding:42px 0 28px}.hero h1{font-size:clamp(28px,5vw,42px);line-height:1.35;margin:0 0 12px}.hero p,.muted{color:var(--muted)}.hero p{max-width:680px;margin:0}.muted{font-size:14px}
-.pill,.tag{display:inline-block;background:var(--pale);color:var(--green);padding:4px 12px;border-radius:30px;font-size:12px}
-.layout{display:grid;grid-template-columns:1.7fr 1fr;gap:22px;padding-bottom:48px}.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px;margin-bottom:16px}h2{font-size:19px;margin:0 0 12px}.post{border-top:1px solid var(--line);padding-top:16px;margin-top:16px}.post h3{margin:0 0 5px;font-size:17px}
-button{border:0;border-radius:9px;padding:10px 16px;background:var(--green);color:white;font:inherit}button:disabled,input:disabled,textarea:disabled{opacity:.55}
-input,textarea,select{width:100%;padding:11px;border:1px solid var(--line);border-radius:9px;font:inherit;margin:6px 0 12px;background:#fff}.notice{background:#fff8e8;border:1px solid #f1dfb5;border-radius:12px;padding:12px;color:#73591e;font-size:13px}
-footer{border-top:1px solid var(--line);padding:22px 0;color:var(--muted);font-size:13px}
-@media(max-width:760px){.layout{grid-template-columns:1fr}nav{align-items:flex-start;flex-direction:column}}
-</style></head>
-<body><header><div class="wrap"><nav><div class="brand">KINDO</div><div><a href="index.html">Home</a><a href="#how-to-join">How to Join</a><a href="#register">Register</a><a href="#login">Log In</a><a href="#stories">Stories</a><a href="#share">Get Involved</a></div></nav></div></header>
-<main class="wrap"><section class="hero"><span class="pill">A community for meaningful action</span><h1>Kindness matters when it becomes action.</h1><p>Here, community members can share experiences, initiatives and reports of helpful activities—real actions whose impact is clear and can be followed up.</p></section>
-<section class="card" id="how-to-join"><h2>How Membership Will Work</h2><p class="muted">The planned membership journey is simple and transparent:</p><ol class="muted"><li>Read the community guidelines and decide whether KINDO’s principles match your values.</li><li>Create an account with your name and email address when secure registration opens.</li><li>Verify your email and complete your optional member profile.</li><li>Sign in to your dashboard to share ideas, stories and activity reports.</li><li>Track each submission while moderators review it before public publication.</li></ol><div class="notice">Registration is not open yet. This preview does not collect names, email addresses or passwords.</div></section>
-<div class="layout"><section><div class="card" id="stories"><h2>Community Stories and Activities</h2><p class="muted">Demonstration content. Real posts will appear after the platform is launched and approved by moderators.</p>
-<article class="post"><span class="tag">Community Cooperation</span><h3>One Book, New Opportunities</h3><p class="muted">Demo: Neighbors collected books in good condition so that more children could have access to them.</p></article>
-<article class="post"><span class="tag">Shared Responsibility</span><h3>A Cleaner Street Is Everyone’s Responsibility</h3><p class="muted">Demo: Neighbors organized a cleanup of a shared public space and documented the results.</p></article></div>
-
-<div class="card" id="register"><h2>Create a Member Account</h2><p class="muted">Create an account with your email address. Email confirmation is required.</p>
-<form id="kindo-register-form">
-<label for="kindo-name">Full name</label><input id="kindo-name" required maxlength="80" autocomplete="name" placeholder="Your name">
-<label for="kindo-register-email">Email address</label><input id="kindo-register-email" type="email" required autocomplete="email" placeholder="name@example.com">
-<label for="kindo-register-password">Create a password</label><input id="kindo-register-password" type="password" minlength="8" required autocomplete="new-password" placeholder="At least 8 characters">
-<label><input id="kindo-consent" type="checkbox" required style="width:auto"> I agree to the Community Guidelines and Privacy Notice.</label>
-<button type="submit">Create Account</button><p id="kindo-register-message" class="muted" aria-live="polite"></p>
-</form></div>
-<div class="card" id="share"><h2>Submit a Story, Activity or Idea</h2><p class="muted">Your contribution is sent privately to the moderation queue. It becomes public only after approval.</p><div id="kindo-submit-guest" class="muted">Please sign in to submit a contribution.</div><div id="kindo-submit-panel" hidden><form id="kindo-post-form"><label for="kindo-post-category">Content type</label><select id="kindo-post-category" required><option>Community Story</option><option>Community Activity</option><option>Idea</option><option>Help Request</option></select><label for="kindo-post-title">Title</label><input id="kindo-post-title" required minlength="5" maxlength="140" placeholder="Give your contribution a clear title"><label for="kindo-post-content">Description</label><textarea id="kindo-post-content" required minlength="20" maxlength="10000" rows="6" placeholder="Explain what happened, who participated and what result or impact was achieved."></textarea><button type="submit">Submit for Review</button><p id="kindo-post-message" class="muted" aria-live="polite"></p></form><h3 style="margin-top:20px">My Submissions</h3><div id="kindo-my-posts" class="muted">Your submissions will appear here.</div></div></div>
-<div class="card" id="approved-contributions"><h2>Approved Community Contributions</h2><div id="kindo-public-posts" class="muted">Loading approved contributions…</div></div></section>
-<aside>
-<div class="card" id="login"><h2>Member Login</h2><p class="muted">Sign in to access your member account.</p>
-<div id="kindo-login-panel"><form id="kindo-login-form">
-<label for="kindo-login-email">Email</label><input id="kindo-login-email" type="email" required autocomplete="email" placeholder="name@example.com">
-<label for="kindo-login-password">Password</label><input id="kindo-login-password" type="password" required autocomplete="current-password" placeholder="Password">
-<button type="submit">Log In</button></form>
-<button id="kindo-reset-password" type="button" style="background:#647780">Forgot password?</button></div>
-<p id="kindo-login-message" class="muted" aria-live="polite"></p>
-<div id="kindo-account-panel" hidden><p>You are signed in as <strong id="kindo-account-email"></strong>.</p><button id="kindo-logout" type="button">Sign Out</button><p id="kindo-account-message" class="muted" aria-live="polite"></p></div></div>
-<div class="card"><h2>Member Dashboard</h2><div id="kindo-dashboard-panel" hidden><p>Your account is active. Story submissions and profile management are not connected yet.</p></div><p id="kindo-dashboard-guest" class="muted">Sign in to view your account status. Story submissions and profile management are not connected yet.</p></div><div class="card"><h2>Publishing Principles</h2><ul class="muted"><li>Every post is reviewed before publication.</li><li>Images remain private until approval.</li><li>Reports should be clear and verifiable.</li><li>Moderation decisions will be recorded and open to review.</li></ul></div><div class="notice">Members can submit contributions for review. Only approved contributions are displayed publicly.</div></aside></div></main>
-<footer><div class="wrap">KINDO — Kindness in Action, Responsibility Together</div></footer>
+:root{--navy:#081B36;--navy2:#102b4b;--gold:#F4C542;--green:#25845d;--green-soft:#eaf5ee;--paper:#f4f7fa;--white:#fff;--ink:#1d2b3c;--muted:#68788b;--line:#e4eaf0;--shadow:0 10px 30px rgba(8,27,54,.06)}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:Inter,Arial,Helvetica,sans-serif;line-height:1.65}
+a{color:inherit;text-decoration:none}
+button,input,textarea,select{font:inherit}
+.site-header{background:var(--navy);color:#fff;position:sticky;top:0;z-index:10;box-shadow:0 3px 16px rgba(0,0,0,.12)}
+.header-inner{width:min(1160px,92%);margin:auto;min-height:74px;display:flex;align-items:center;justify-content:space-between;gap:22px}
+.brand{display:flex;align-items:center;gap:11px;font-size:23px;font-weight:800;letter-spacing:2px;color:#fff}
+.brand-mark{width:38px;height:38px;border-radius:11px;background:linear-gradient(145deg,var(--gold),#ffe58a);display:grid;place-items:center;color:var(--navy);font-size:19px;font-weight:900}
+.main-nav{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+.main-nav a{font-size:13px;color:#e3eaf3;transition:color .2s}
+.main-nav a:hover{color:var(--gold)}
+.header-cta{background:var(--gold);color:var(--navy)!important;padding:8px 14px;border-radius:8px;font-weight:700}
+.page-shell{width:min(1160px,92%);margin:auto}
+.community-hero{margin:30px 0 24px;padding:34px 38px;border-radius:20px;background:linear-gradient(120deg,var(--navy),var(--navy2));color:#fff;position:relative;overflow:hidden}
+.community-hero:after{content:"K";position:absolute;right:5%;top:-72px;font-size:270px;font-weight:900;color:rgba(255,255,255,.045);line-height:1}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;color:#bce4c9;font-size:11px;font-weight:800;letter-spacing:2px;text-transform:uppercase}
+.eyebrow:before{content:"";width:20px;height:2px;background:var(--gold)}
+.community-hero h1{position:relative;z-index:1;font-size:clamp(28px,4vw,43px);line-height:1.2;margin:12px 0 10px;max-width:680px}
+.community-hero p{position:relative;z-index:1;color:#d5dfeb;max-width:680px;margin:0;font-size:15px}
+.hero-actions{position:relative;z-index:1;display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.btn{display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:9px;padding:10px 16px;font-weight:700;cursor:pointer;background:var(--green);color:#fff}
+.btn-gold{background:var(--gold);color:var(--navy)}
+.btn-muted{background:#edf1f5;color:#35465a}
+.content-grid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(270px,.85fr);gap:22px;align-items:start;padding-bottom:48px}
+.panel{background:var(--white);border:1px solid var(--line);border-radius:16px;padding:22px;margin-bottom:17px;box-shadow:var(--shadow)}
+.panel-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
+h2{font-size:19px;line-height:1.35;color:var(--navy);margin:0}
+.section-copy,.muted{color:var(--muted);font-size:13px}
+.section-copy{margin:5px 0 15px}
+.pill,.tag{display:inline-flex;align-items:center;background:var(--green-soft);color:#27734a;padding:4px 10px;border-radius:30px;font-size:11px;font-weight:700}
+.post{padding:18px 0;border-top:1px solid var(--line);margin-top:14px}
+.post h3{margin:8px 0 5px;color:var(--navy);font-size:17px}
+.post p{margin:6px 0}
+.post:first-child{margin-top:10px}
+label{display:block;color:#34465a;font-size:12px;font-weight:700;margin:10px 0 4px}
+input,textarea,select{display:block;width:100%;padding:11px 12px;border:1px solid #dce4ec;border-radius:9px;background:#fbfcfd;color:var(--ink);outline:none}
+input:focus,textarea:focus,select:focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(37,132,93,.1)}
+textarea{resize:vertical}
+input[type=checkbox]{display:inline-block;width:auto;margin-right:7px}
+form button{margin-top:10px}
+button:disabled,input:disabled,textarea:disabled{opacity:.55;cursor:not-allowed}
+.notice{background:#fff8e7;border:1px solid #f1e2b9;border-radius:11px;padding:12px;color:#765c20;font-size:12px}
+.side-panel{position:sticky;top:94px}
+.side-panel .panel{padding:19px}
+.side-panel h2{margin-bottom:10px}
+.status-dot{display:inline-block;width:7px;height:7px;background:#42a66c;border-radius:50%;margin-right:6px}
+footer{background:#061326;color:#aebccd;padding:23px 0;font-size:12px}
+footer .page-shell{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+[hidden]{display:none!important}
+@media(max-width:800px){.content-grid{grid-template-columns:1fr}.side-panel{position:static}.community-hero{padding:28px 24px}.header-inner{padding:13px 0;align-items:flex-start;flex-direction:column;gap:10px}.main-nav{gap:10px 16px;padding-bottom:5px}}
+@media(max-width:480px){.page-shell,.header-inner{width:94%}.community-hero{margin-top:17px;padding:24px 19px;border-radius:15px}.panel{padding:17px}.main-nav a{font-size:12px}}
+</style>
+</head>
+<body>
+<header class="site-header">
+ <div class="header-inner">
+  <a class="brand" href="index.html"><span class="brand-mark">K</span><span>KINDO</span></a>
+  <nav class="main-nav" aria-label="Main navigation">
+   <a href="index.html">Home</a><a href="#approved-contributions">Community Feed</a><a href="#share">Share</a><a href="#register">Join</a><a class="header-cta" href="#login">Member Login</a>
+  </nav>
+ </div>
+</header>
+<main class="page-shell">
+ <section class="community-hero">
+  <span class="eyebrow">KINDO COMMUNITY</span>
+  <h1>Kindness matters when it becomes action.</h1>
+  <p>A shared space for real stories, useful knowledge and community initiatives. Share what you learn, what you build and how you help.</p>
+  <div class="hero-actions"><a class="btn btn-gold" href="#share">Share a Contribution</a><a class="btn btn-muted" href="#approved-contributions">Explore the Feed</a></div>
+ </section>
+ <div class="content-grid">
+  <section>
+   <div class="panel" id="approved-contributions">
+    <div class="panel-heading"><h2>Community Feed</h2><span class="pill">Approved posts</span></div>
+    <p class="section-copy">Stories and activities shared by KINDO members and approved for the community.</p>
+    <div id="kindo-public-posts"><p class="muted">Loading approved contributions…</p></div>
+   </div>
+   <div class="panel" id="share">
+    <div class="panel-heading"><h2>Share with the Community</h2><span class="pill">Member area</span></div>
+    <p class="section-copy">Submit a story, activity, idea or help request. Your contribution will be reviewed before publication.</p>
+    <div id="kindo-submit-guest" class="notice">Please sign in to submit a contribution.</div>
+    <div id="kindo-submit-panel" hidden>
+     <form id="kindo-post-form">
+      <label for="kindo-post-category">Content type</label><select id="kindo-post-category" required><option>Community Story</option><option>Community Activity</option><option>Idea</option><option>Help Request</option></select>
+      <label for="kindo-post-title">Title</label><input id="kindo-post-title" required minlength="5" maxlength="140" placeholder="Give your contribution a clear title">
+      <label for="kindo-post-content">Description</label><textarea id="kindo-post-content" required minlength="20" maxlength="10000" rows="6" placeholder="Explain what happened, what was learned and what impact it had."></textarea>
+      <button class="btn" type="submit">Submit for Review</button>
+      <p id="kindo-post-message" class="muted" aria-live="polite"></p>
+     </form>
+     <h3 style="margin-top:22px;color:var(--navy);font-size:16px">My Submissions</h3><div id="kindo-my-posts" class="muted">Your submissions will appear here.</div>
+    </div>
+   </div>
+   <div class="panel" id="stories">
+    <h2>How Membership Works</h2>
+    <ol class="muted"><li>Create an account and confirm your email.</li><li>Share experiences, knowledge and community activities.</li><li>Follow the review status of your submissions.</li><li>Contribute respectfully and help the community grow.</li></ol>
+   </div>
+  </section>
+  <aside class="side-panel">
+   <div class="panel" id="login">
+    <h2>Member Login</h2><p class="section-copy">Sign in to access your member space.</p>
+    <div id="kindo-login-panel"><form id="kindo-login-form">
+     <label for="kindo-login-email">Email address</label><input id="kindo-login-email" type="email" required autocomplete="email" placeholder="name@example.com">
+     <label for="kindo-login-password">Password</label><input id="kindo-login-password" type="password" required autocomplete="current-password" placeholder="Password">
+     <button class="btn" type="submit">Log In</button>
+    </form><button class="btn btn-muted" id="kindo-reset-password" type="button">Forgot password?</button></div>
+    <p id="kindo-login-message" class="muted" aria-live="polite"></p>
+    <div id="kindo-account-panel" hidden><p class="muted"><span class="status-dot"></span>Signed in as <strong id="kindo-account-email"></strong></p><button class="btn btn-muted" id="kindo-logout" type="button">Sign Out</button><p id="kindo-account-message" class="muted" aria-live="polite"></p></div>
+   </div>
+   <div class="panel" id="register">
+    <h2>Create an Account</h2><p class="section-copy">Join the KINDO community. Email confirmation is required.</p>
+    <form id="kindo-register-form">
+     <label for="kindo-name">Full name</label><input id="kindo-name" required maxlength="80" autocomplete="name" placeholder="Your name">
+     <label for="kindo-register-email">Email address</label><input id="kindo-register-email" type="email" required autocomplete="email" placeholder="name@example.com">
+     <label for="kindo-register-password">Create a password</label><input id="kindo-register-password" type="password" minlength="8" required autocomplete="new-password" placeholder="At least 8 characters">
+     <label><input id="kindo-consent" type="checkbox" required> I agree to the Community Guidelines and Privacy Notice.</label>
+     <button class="btn" type="submit">Create Account</button><p id="kindo-register-message" class="muted" aria-live="polite"></p>
+    </form>
+   </div>
+   <div class="panel">
+    <h2>Community Principles</h2>
+    <ul class="muted"><li>Share authentic and useful contributions.</li><li>Respect different experiences and viewpoints.</li><li>Protect personal and sensitive information.</li><li>Posts are reviewed before public publication.</li></ul>
+   </div>
+   <div class="notice">Likes, comments and media uploads are planned for the next development stages. They are not active yet.</div>
+  </aside>
+ </div>
+</main>
+<footer><div class="page-shell"><span>KINDO — Kindness Without Borders</span><span>A world connected by kindness. A future built through cooperation.</span></div></footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 (() => {
