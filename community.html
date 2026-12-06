@@ -171,9 +171,15 @@ footer .page-shell{display:flex;justify-content:space-between;gap:12px;flex-wrap
  if(login) login.addEventListener("submit",async e=>{
   e.preventDefault();busy(login,true);
   const {error}=await supabase.auth.signInWithPassword({email:$("kindo-login-email").value.trim(),password:$("kindo-login-password").value});
-  show("kindo-login-message",error?error.message:"You are signed in.",!!error);busy(login,false);
+  if(error){show("kindo-login-message",error.message,true);busy(login,false);return;}
+  show("kindo-login-message","Signed in. Checking account permissions…");
+  const {data:isAdmin,error:roleError}=await supabase.rpc("is_kindo_admin");
+  busy(login,false);
+  if(roleError){show("kindo-login-message","Signed in, but account permissions could not be checked. Please use the direct dashboard link.",true);return;}
   const next=new URLSearchParams(window.location.search).get("next");
-  if(!error && ["admin-dashboard.html","member-dashboard.html"].includes(next)){window.location.assign(next);}
+  if(isAdmin){window.location.assign("admin-dashboard.html");return;}
+  if(next==="admin-dashboard.html"){show("kindo-login-message","This account does not have administrator permissions.",true);return;}
+  window.location.assign("member-dashboard.html");
  });
  const reset=$("kindo-reset-password");
  if(reset) reset.addEventListener("click",async()=>{
@@ -183,7 +189,7 @@ footer .page-shell{display:flex;justify-content:space-between;gap:12px;flex-wrap
  });
  const logout=$("kindo-logout");
  if(logout) logout.addEventListener("click",async()=>{const {error}=await supabase.auth.signOut();if(error)show("kindo-account-message",error.message,true);});
- async function render(){const {data:{session}}=await supabase.auth.getSession();const yes=!!session;const next=new URLSearchParams(window.location.search).get("next");if(yes&&next==="admin-dashboard.html"){const {data:isAdmin,error:roleError}=await supabase.rpc("is_kindo_admin");if(!roleError&&isAdmin){window.location.replace("admin-dashboard.html");return;}show("kindo-login-message","This account does not have administrator permissions.",true);return;}
+ async function render(){const {data:{session}}=await supabase.auth.getSession();const yes=!!session;const next=new URLSearchParams(window.location.search).get("next");if(yes&&next==="admin-dashboard.html"){const {data:isAdmin,error:roleError}=await supabase.rpc("is_kindo_admin");if(!roleError&&isAdmin){window.location.replace("admin-dashboard.html");return;}show("kindo-login-message",roleError?"Could not verify administrator permissions.":"This account does not have administrator permissions.",true);return;}
   if($("kindo-account-panel"))$("kindo-account-panel").hidden=!yes;
   if($("kindo-login-panel"))$("kindo-login-panel").hidden=yes;
   if($("kindo-dashboard-panel"))$("kindo-dashboard-panel").hidden=!yes;
