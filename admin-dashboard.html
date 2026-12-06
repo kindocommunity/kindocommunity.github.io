@@ -90,7 +90,7 @@
  }
  async function start(){
   const {data:{session}}=await supabase.auth.getSession();
-  if(!session){$("access-state").innerHTML='<p>You are not signed in.</p><p class="muted">Sign in through the KINDO Community page, then return here.</p><a class="btn" href="community.html#login">Go to Member Login</a>';return;}
+  if(!session){$("access-state").innerHTML='<p>You are not signed in.</p><p class="muted">Sign in through the KINDO Community page, then return here.</p><a class="btn" href="community.html?next=admin-dashboard.html#login">Go to Member Login</a>';return;}
   const {data:isAdmin,error}=await supabase.rpc("is_kindo_admin");
   if(error||!isAdmin){$("access-state").innerHTML='<p class="error">Access denied.</p><p class="muted">This account does not have administrator permissions.</p><a href="community.html">Return to Community</a>';return;}
   $("access-state").hidden=true;$("admin-app").hidden=false;$("signout").hidden=false;
