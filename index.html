@@ -380,7 +380,7 @@ footer p + p { margin-top: 6px; }
   .quote { font-size: 17px; }
 }
 
-.portal-accordion{max-width:950px;margin:34px auto 0;text-align:left}.portal-accordion details{background:#fff;border:1px solid #E2E8F0;border-radius:10px;margin:0 0 12px;padding:0 22px;box-shadow:0 3px 14px rgba(8,27,54,.04)}.portal-accordion summary{cursor:pointer;list-style:none;padding:18px 34px 18px 0;color:var(--navy);font-weight:bold;font-size:17px;position:relative}.portal-accordion summary::-webkit-details-marker{display:none}.portal-accordion summary:after{content:'+';position:absolute;right:4px;top:14px;color:var(--green);font-size:24px}.portal-accordion details[open] summary:after{content:'−'}.portal-accordion details>p,.portal-accordion details>ul,.portal-accordion details>ol{color:var(--muted);padding:0 0 16px 22px}.portal-accordion details>label{display:block;text-align:left;margin-top:8px}.portal-accordion details>input,.portal-accordion details>textarea{display:block;width:100%;margin:6px 0 14px;padding:12px;border:1px solid #D7E0E9;border-radius:6px;font:inherit}.portal-accordion details>button{margin:8px 0 18px;padding:11px 18px;border:0;border-radius:6px;background:var(--green);color:white;font:inherit}.portal-accordion button:disabled,.portal-accordion input:disabled,.portal-accordion textarea:disabled{opacity:.6;cursor:not-allowed}.portal-post{border-top:1px solid #E2E8F0;padding:16px 0}.portal-post h3{color:var(--navy);margin:7px 0}.portal-post p{color:var(--muted)}.portal-post-media{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}.portal-post-media img,.portal-post-media video{display:block;width:min(100%,420px);max-height:420px;object-fit:contain;border-radius:10px;background:#F1F4F7}.portal-tag{display:inline-block;background:#EAF5E7;color:#347C27;border-radius:20px;padding:3px 10px;font-size:12px}.portal-note{color:var(--muted);font-size:13px}
+.portal-accordion{max-width:950px;margin:34px auto 0;text-align:left}.portal-accordion details{background:#fff;border:1px solid #E2E8F0;border-radius:10px;margin:0 0 12px;padding:0 22px;box-shadow:0 3px 14px rgba(8,27,54,.04)}.portal-accordion summary{cursor:pointer;list-style:none;padding:18px 34px 18px 0;color:var(--navy);font-weight:bold;font-size:17px;position:relative}.portal-accordion summary::-webkit-details-marker{display:none}.portal-accordion summary:after{content:'+';position:absolute;right:4px;top:14px;color:var(--green);font-size:24px}.portal-accordion details[open] summary:after{content:'−'}.portal-accordion details>p,.portal-accordion details>ul,.portal-accordion details>ol{color:var(--muted);padding:0 0 16px 22px}.portal-accordion details>label{display:block;text-align:left;margin-top:8px}.portal-accordion details>input,.portal-accordion details>textarea{display:block;width:100%;margin:6px 0 14px;padding:12px;border:1px solid #D7E0E9;border-radius:6px;font:inherit}.portal-accordion details>button{margin:8px 0 18px;padding:11px 18px;border:0;border-radius:6px;background:var(--green);color:white;font:inherit}.portal-accordion button:disabled,.portal-accordion input:disabled,.portal-accordion textarea:disabled{opacity:.6;cursor:not-allowed}.portal-post{border-top:1px solid #E2E8F0;padding:16px 0}.portal-post h3{color:var(--navy);margin:7px 0}.portal-post p{color:var(--muted)}.portal-post-media{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}.portal-post-media img,.portal-post-media video{display:block;width:min(100%,420px);max-height:420px;object-fit:contain;border-radius:10px;background:#F1F4F7}.portal-tag{display:inline-block;background:#EAF5E7;color:#347C27;border-radius:20px;padding:3px 10px;font-size:12px}.portal-note{color:var(--muted);font-size:13px}.portal-social{display:flex;gap:9px;flex-wrap:wrap;margin:12px 0}.portal-social button{border:1px solid #DCE4EC;background:#F7F9FB;color:var(--navy);border-radius:8px;padding:8px 12px;font-weight:700;cursor:pointer}.portal-social button:disabled{opacity:.55;cursor:not-allowed}.portal-comments{border-top:1px solid #E2E8F0;margin-top:12px;padding-top:12px}.portal-comment{padding:9px 0;border-bottom:1px solid #EDF1F5}.portal-comment-form{display:flex;gap:8px;margin-top:10px}.portal-comment-form input{flex:1;min-width:0}.portal-comment-form button{border:0;border-radius:8px;padding:8px 13px;background:var(--green);color:white;font-weight:700}
 </style>
 </head>
 
@@ -1235,6 +1235,100 @@ footer p + p { margin-top: 6px; }
     if (wrap.childNodes.length) article.appendChild(wrap);
   }
 
+  async function addPostSocial(post, article, user) {
+    const actions = document.createElement("div");
+    actions.className = "portal-social";
+    const likeButton = document.createElement("button");
+    likeButton.type = "button";
+    likeButton.disabled = !user;
+    const { count: likeCount, error: countError } = await supabase.from("kindo_post_likes")
+      .select("*", { count: "exact", head: true }).eq("post_id", post.id);
+    if (countError) console.error("KINDO like count:", countError);
+    let liked = false;
+    if (user) {
+      const { data: mine, error: mineError } = await supabase.from("kindo_post_likes")
+        .select("id").eq("post_id", post.id).eq("user_id", user.id).maybeSingle();
+      if (mineError) console.error("KINDO like state:", mineError);
+      liked = !!mine;
+    }
+    let likes = likeCount || 0;
+    const paintLike = () => { likeButton.textContent = (liked ? "♥ Liked (" : "♡ Like (") + likes + ")"; };
+    paintLike();
+    likeButton.addEventListener("click", async () => {
+      if (!user) return;
+      likeButton.disabled = true;
+      const result = liked
+        ? await supabase.from("kindo_post_likes").delete().eq("post_id", post.id).eq("user_id", user.id)
+        : await supabase.from("kindo_post_likes").insert({ post_id: post.id, user_id: user.id });
+      if (result.error) {
+        show("kindo-public-posts", "Like could not be saved: " + result.error.message, true);
+      } else {
+        liked = !liked; likes = Math.max(0, likes + (liked ? 1 : -1)); paintLike();
+      }
+      likeButton.disabled = false;
+    });
+    const commentsButton = document.createElement("button");
+    commentsButton.type = "button";
+    commentsButton.textContent = "Comments";
+    actions.append(likeButton, commentsButton);
+    article.append(actions);
+    const commentsBox = document.createElement("div");
+    commentsBox.className = "portal-comments";
+    commentsBox.hidden = true;
+    article.append(commentsBox);
+    commentsButton.addEventListener("click", async () => {
+      commentsBox.hidden = !commentsBox.hidden;
+      if (!commentsBox.hidden && commentsBox.dataset.loaded !== "1") {
+        commentsBox.dataset.loaded = "1";
+        commentsBox.textContent = "Loading comments…";
+        const { data: comments, error } = await supabase.from("kindo_comments")
+          .select("id,content,created_at").eq("post_id", post.id).eq("status", "approved")
+          .order("created_at", { ascending: true });
+        commentsBox.replaceChildren();
+        const heading = document.createElement("strong");
+        heading.textContent = "Community comments";
+        commentsBox.append(heading);
+        if (error) {
+          const note = document.createElement("p"); note.className = "portal-note";
+          note.textContent = "Comments could not be loaded: " + error.message; commentsBox.append(note);
+        } else if (!comments?.length) {
+          const note = document.createElement("p"); note.className = "portal-note";
+          note.textContent = "No comments yet. Start a thoughtful conversation."; commentsBox.append(note);
+        } else {
+          comments.forEach(comment => {
+            const item = document.createElement("div"); item.className = "portal-comment";
+            const text = document.createElement("p"); text.textContent = comment.content;
+            const date = document.createElement("small"); date.className = "portal-note";
+            date.textContent = new Date(comment.created_at).toLocaleString();
+            item.append(text, date); commentsBox.append(item);
+          });
+        }
+        if (user) {
+          const form = document.createElement("form"); form.className = "portal-comment-form";
+          const input = document.createElement("input"); input.required = true; input.maxLength = 2000;
+          input.placeholder = "Write a comment…";
+          const send = document.createElement("button"); send.type = "submit"; send.textContent = "Send";
+          form.append(input, send);
+          form.addEventListener("submit", async event => {
+            event.preventDefault(); send.disabled = true;
+            const { error: insertError } = await supabase.from("kindo_comments").insert({
+              post_id: post.id, author_id: user.id, content: input.value.trim(), status: "pending"
+            });
+            send.disabled = false;
+            const note = document.createElement("p"); note.className = "portal-note";
+            if (insertError) note.textContent = "Comment could not be sent: " + insertError.message;
+            else { note.textContent = "Your comment was submitted for review and will appear after approval."; input.value = ""; }
+            form.after(note);
+          });
+          commentsBox.append(form);
+        } else {
+          const note = document.createElement("p"); note.className = "portal-note";
+          note.textContent = "Sign in to leave a comment."; commentsBox.append(note);
+        }
+      }
+    });
+  }
+
   async function renderPostList(containerId, posts, own = false) {
     const container = $(containerId);
     if (!container) return;
@@ -1262,6 +1356,7 @@ footer p + p { margin-top: 6px; }
       article.append(tag, title, body, date);
       container.appendChild(article);
       await loadPostMedia(post.id, article);
+      if (!own && post.status === "published") await addPostSocial(post, article, window.kindoCurrentUser || null);
     }
   }
 
@@ -1380,6 +1475,7 @@ footer p + p { margin-top: 6px; }
   }
 
   async function loadCommunityPosts(user) {
+    window.kindoCurrentUser = user || null;
     const publicResult = await supabase.from("kindo_posts")
       .select("id,title,category,content,created_at")
       .eq("status", "published").order("published_at", { ascending: false }).limit(30);
