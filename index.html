@@ -380,7 +380,7 @@ footer p + p { margin-top: 6px; }
   .quote { font-size: 17px; }
 }
 
-.portal-accordion{max-width:950px;margin:34px auto 0;text-align:left}.portal-accordion details{background:#fff;border:1px solid #E2E8F0;border-radius:10px;margin:0 0 12px;padding:0 22px;box-shadow:0 3px 14px rgba(8,27,54,.04)}.portal-accordion summary{cursor:pointer;list-style:none;padding:18px 34px 18px 0;color:var(--navy);font-weight:bold;font-size:17px;position:relative}.portal-accordion summary::-webkit-details-marker{display:none}.portal-accordion summary:after{content:'+';position:absolute;right:4px;top:14px;color:var(--green);font-size:24px}.portal-accordion details[open] summary:after{content:'−'}.portal-accordion details>p,.portal-accordion details>ul,.portal-accordion details>ol{color:var(--muted);padding:0 0 16px 22px}.portal-accordion details>label{display:block;text-align:left;margin-top:8px}.portal-accordion details>input,.portal-accordion details>textarea{display:block;width:100%;margin:6px 0 14px;padding:12px;border:1px solid #D7E0E9;border-radius:6px;font:inherit}.portal-accordion details>button{margin:8px 0 18px;padding:11px 18px;border:0;border-radius:6px;background:var(--green);color:white;font:inherit}.portal-accordion button:disabled,.portal-accordion input:disabled,.portal-accordion textarea:disabled{opacity:.6;cursor:not-allowed}.portal-post{border-top:1px solid #E2E8F0;padding:16px 0}.portal-post h3{color:var(--navy);margin:7px 0}.portal-post p{color:var(--muted)}.portal-tag{display:inline-block;background:#EAF5E7;color:#347C27;border-radius:20px;padding:3px 10px;font-size:12px}.portal-note{color:var(--muted);font-size:13px}
+.portal-accordion{max-width:950px;margin:34px auto 0;text-align:left}.portal-accordion details{background:#fff;border:1px solid #E2E8F0;border-radius:10px;margin:0 0 12px;padding:0 22px;box-shadow:0 3px 14px rgba(8,27,54,.04)}.portal-accordion summary{cursor:pointer;list-style:none;padding:18px 34px 18px 0;color:var(--navy);font-weight:bold;font-size:17px;position:relative}.portal-accordion summary::-webkit-details-marker{display:none}.portal-accordion summary:after{content:'+';position:absolute;right:4px;top:14px;color:var(--green);font-size:24px}.portal-accordion details[open] summary:after{content:'−'}.portal-accordion details>p,.portal-accordion details>ul,.portal-accordion details>ol{color:var(--muted);padding:0 0 16px 22px}.portal-accordion details>label{display:block;text-align:left;margin-top:8px}.portal-accordion details>input,.portal-accordion details>textarea{display:block;width:100%;margin:6px 0 14px;padding:12px;border:1px solid #D7E0E9;border-radius:6px;font:inherit}.portal-accordion details>button{margin:8px 0 18px;padding:11px 18px;border:0;border-radius:6px;background:var(--green);color:white;font:inherit}.portal-accordion button:disabled,.portal-accordion input:disabled,.portal-accordion textarea:disabled{opacity:.6;cursor:not-allowed}.portal-post{border-top:1px solid #E2E8F0;padding:16px 0}.portal-post h3{color:var(--navy);margin:7px 0}.portal-post p{color:var(--muted)}.portal-post-media{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}.portal-post-media img,.portal-post-media video{display:block;width:min(100%,420px);max-height:420px;object-fit:contain;border-radius:10px;background:#F1F4F7}.portal-tag{display:inline-block;background:#EAF5E7;color:#347C27;border-radius:20px;padding:3px 10px;font-size:12px}.portal-note{color:var(--muted);font-size:13px}
 </style>
 </head>
 
@@ -1204,7 +1204,38 @@ footer p + p { margin-top: 6px; }
     if (error) show("kindo-account-message", error.message, true);
   });
 
-  function renderPostList(containerId, posts, own = false) {
+  async function loadPostMedia(postId, article) {
+    const { data: items, error } = await supabase.from("kindo_post_media")
+      .select("storage_path,media_type").eq("post_id", postId).order("created_at");
+    if (error) {
+      console.error("KINDO media metadata could not be loaded:", error);
+      return;
+    }
+    if (!items || !items.length) return;
+    const wrap = document.createElement("div");
+    wrap.className = "portal-post-media";
+    for (const item of items) {
+      const { data, error: urlError } = await supabase.storage.from("kindo-media")
+        .createSignedUrl(item.storage_path, 3600);
+      if (urlError || !data?.signedUrl) {
+        console.error("KINDO media URL could not be created:", urlError);
+        continue;
+      }
+      const media = document.createElement(item.media_type === "video" ? "video" : "img");
+      media.src = data.signedUrl;
+      if (item.media_type === "video") {
+        media.controls = true;
+        media.preload = "metadata";
+      } else {
+        media.alt = "Community contribution";
+        media.loading = "lazy";
+      }
+      wrap.appendChild(media);
+    }
+    if (wrap.childNodes.length) article.appendChild(wrap);
+  }
+
+  async function renderPostList(containerId, posts, own = false) {
     const container = $(containerId);
     if (!container) return;
     container.replaceChildren();
@@ -1215,7 +1246,7 @@ footer p + p { margin-top: 6px; }
       container.appendChild(p);
       return;
     }
-    posts.forEach(post => {
+    for (const post of posts) {
       const article = document.createElement("article");
       article.className = "portal-post";
       const tag = document.createElement("span");
@@ -1230,7 +1261,8 @@ footer p + p { margin-top: 6px; }
       date.textContent = new Date(post.created_at).toLocaleDateString();
       article.append(tag, title, body, date);
       container.appendChild(article);
-    });
+      await loadPostMedia(post.id, article);
+    }
   }
 
   async function loadAdminPosts() {
