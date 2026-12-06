@@ -1163,12 +1163,20 @@ footer p + p { margin-top: 6px; }
   if (loginForm) loginForm.addEventListener("submit", async (event) => {
     event.preventDefault();
     setBusy(loginForm, true);
-    const { error } = await supabase.auth.signInWithPassword({
+    const { data: loginData, error } = await supabase.auth.signInWithPassword({
       email: $("kindo-login-email").value.trim(),
       password: $("kindo-login-password").value
     });
-    if (error) show("kindo-login-message", error.message, true);
-    else show("kindo-login-message", "You are signed in.");
+    if (error) {
+      show("kindo-login-message", error.message, true);
+      setBusy(loginForm, false);
+      return;
+    }
+    if ((loginData.user?.email || "").trim().toLowerCase() === "kindo.community@gmail.com") {
+      window.location.replace("admin-dashboard.html");
+      return;
+    }
+    show("kindo-login-message", "You are signed in.");
     setBusy(loginForm, false);
   });
 
@@ -1376,6 +1384,10 @@ footer p + p { margin-top: 6px; }
 
   async function renderSession() {
     const { data: { session } } = await supabase.auth.getSession();
+    if (session && (session.user.email || "").trim().toLowerCase() === "kindo.community@gmail.com") {
+      window.location.replace("admin-dashboard.html");
+      return;
+    }
     const signedIn = !!session;
     const account = $("kindo-account-panel");
     const login = $("kindo-login-panel");
