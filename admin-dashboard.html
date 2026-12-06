@@ -31,7 +31,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 (() => {
- const supabase=window.supabase.createClient("https://dihjhppoefevhozvqoyw.supabase.co","sb_publishable_6uA1fYnP9oub15bAebpQhw_wZCYP9iI");
+ const supabase=window.supabase.createClient("https://dihjhppoefevhozvqoyw.supabase.co","sb_publishable_6uA1fYnP9oub15bAebpQhw_wZCYP9iI",{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:"sb-dihjhppoefevhozvqoyw-auth-token"}});
  const $=id=>document.getElementById(id);
  const say=(m,bad=false)=>{const e=$("admin-message");e.textContent=m;e.className=bad?"muted error":"muted";};
  const date=v=>v?new Date(v).toLocaleString():"—";
