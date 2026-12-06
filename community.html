@@ -183,7 +183,7 @@ footer .page-shell{display:flex;justify-content:space-between;gap:12px;flex-wrap
  });
  const logout=$("kindo-logout");
  if(logout) logout.addEventListener("click",async()=>{const {error}=await supabase.auth.signOut();if(error)show("kindo-account-message",error.message,true);});
- async function render(){const {data:{session}}=await supabase.auth.getSession();const yes=!!session;
+ async function render(){const {data:{session}}=await supabase.auth.getSession();const yes=!!session;const next=new URLSearchParams(window.location.search).get("next");if(yes&&next==="admin-dashboard.html"){const {data:isAdmin,error:roleError}=await supabase.rpc("is_kindo_admin");if(!roleError&&isAdmin){window.location.replace("admin-dashboard.html");return;}show("kindo-login-message","This account does not have administrator permissions.",true);return;}
   if($("kindo-account-panel"))$("kindo-account-panel").hidden=!yes;
   if($("kindo-login-panel"))$("kindo-login-panel").hidden=yes;
   if($("kindo-dashboard-panel"))$("kindo-dashboard-panel").hidden=!yes;
