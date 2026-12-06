@@ -41,7 +41,7 @@ h2{font-size:19px;line-height:1.35;color:var(--navy);margin:0}
 .pill,.tag{display:inline-flex;align-items:center;background:var(--green-soft);color:#27734a;padding:4px 10px;border-radius:30px;font-size:11px;font-weight:700}
 .post{padding:18px 0;border-top:1px solid var(--line);margin-top:14px}
 .post h3{margin:8px 0 5px;color:var(--navy);font-size:17px}
-.post p{margin:6px 0}
+.post p{margin:6px 0}.post-media{display:flex;flex-wrap:wrap;gap:9px;margin:12px 0}.post-media img,.post-media video{width:min(100%,260px);max-height:260px;object-fit:cover;border-radius:10px;background:#edf1f5}.post-actions{display:flex;gap:9px;flex-wrap:wrap;margin:12px 0}.post-actions button,.comment button{border:1px solid var(--line);background:#f7f9fb;color:var(--navy);border-radius:8px;padding:7px 11px;cursor:pointer;font-weight:700;font-size:12px}.comment-list{border-top:1px solid var(--line);margin-top:12px;padding-top:10px}.comment{padding:9px 0;border-bottom:1px solid var(--line)}.comment.reply{margin-left:22px}.comment-form{display:flex;gap:8px;margin-top:9px}.comment-form input{flex:1;min-width:0}.comment-form button{white-space:nowrap}
 .post:first-child{margin-top:10px}
 label{display:block;color:#34465a;font-size:12px;font-weight:700;margin:10px 0 4px}
 input,textarea,select{display:block;width:100%;padding:11px 12px;border:1px solid #dce4ec;border-radius:9px;background:#fbfcfd;color:var(--ink);outline:none}
@@ -94,6 +94,7 @@ footer .page-shell{display:flex;justify-content:space-between;gap:12px;flex-wrap
       <label for="kindo-post-category">Content type</label><select id="kindo-post-category" required><option>Community Story</option><option>Community Activity</option><option>Idea</option><option>Help Request</option></select>
       <label for="kindo-post-title">Title</label><input id="kindo-post-title" required minlength="5" maxlength="140" placeholder="Give your contribution a clear title">
       <label for="kindo-post-content">Description</label><textarea id="kindo-post-content" required minlength="20" maxlength="10000" rows="6" placeholder="Explain what happened, what was learned and what impact it had."></textarea>
+      <label for="kindo-post-media">Photos and videos (up to 5 files, 50 MB each)</label><input id="kindo-post-media" type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime" multiple><p class="muted">Images: JPG, PNG, WebP, GIF. Videos: MP4, WebM, MOV.</p>
       <button class="btn" type="submit">Submit for Review</button>
       <p id="kindo-post-message" class="muted" aria-live="polite"></p>
      </form>
@@ -130,7 +131,7 @@ footer .page-shell{display:flex;justify-content:space-between;gap:12px;flex-wrap
     <h2>Community Principles</h2>
     <ul class="muted"><li>Share authentic and useful contributions.</li><li>Respect different experiences and viewpoints.</li><li>Protect personal and sensitive information.</li><li>Posts are reviewed before public publication.</li></ul>
    </div>
-   <div class="notice">Likes, comments and media uploads are planned for the next development stages. They are not active yet.</div>
+   <div class="notice">Community interactions and media are available on approved contributions. Comments are reviewed before they appear publicly.</div>
   </aside>
  </div>
 </main>
@@ -142,21 +143,59 @@ footer .page-shell{display:flex;justify-content:space-between;gap:12px;flex-wrap
  const $ = id => document.getElementById(id);
  const show = (id,msg,error=false) => {const e=$(id);if(e){e.textContent=msg;e.style.color=error?"#b42318":"#167b65";e.setAttribute("role","status");}};
  const busy = (f,v) => f && f.querySelectorAll("button").forEach(b=>b.disabled=v);
- function renderPostList(containerId,posts,own=false){
+ async function loadMedia(postId,article){
+  const {data:items,error}=await supabase.from("kindo_post_media").select("storage_path,media_type").eq("post_id",postId).order("created_at");
+  if(error||!items?.length)return;
+  const wrap=document.createElement("div");wrap.className="post-media";
+  for(const item of items){const {data}=await supabase.storage.from("kindo-media").createSignedUrl(item.storage_path,3600);if(!data?.signedUrl)continue;
+   const el=document.createElement(item.media_type==="video"?"video":"img");el.src=data.signedUrl;if(item.media_type==="video"){el.controls=true;el.preload="metadata";}else{el.alt="Community contribution image";}wrap.append(el);
+  }if(wrap.childNodes.length)article.append(wrap);
+ }
+ async function loadPostInteractions(post,article,user){
+  const actions=document.createElement("div");actions.className="post-actions";
+  const {count:likes}=await supabase.from("kindo_post_likes").select("*",{count:"exact",head:true}).eq("post_id",post.id);
+  const like=document.createElement("button");like.textContent="♥ Like ("+(likes||0)+")";like.disabled=!user;
+  if(user){const {data:mine}=await supabase.from("kindo_post_likes").select("id").eq("post_id",post.id).eq("user_id",user.id).maybeSingle();if(mine)like.textContent="♥ Liked ("+(likes||0)+")";
+   like.onclick=async()=>{like.disabled=true;const {data:existing}=await supabase.from("kindo_post_likes").select("id").eq("post_id",post.id).eq("user_id",user.id).maybeSingle();const result=existing?await supabase.from("kindo_post_likes").delete().eq("id",existing.id):await supabase.from("kindo_post_likes").insert({post_id:post.id,user_id:user.id});if(result.error)show("kindo-login-message","Could not update your like: "+result.error.message,true);await loadCommunityPosts(user);};
+  }
+  const commentsButton=document.createElement("button");commentsButton.textContent="Comments";actions.append(like,commentsButton);article.append(actions);
+  const section=document.createElement("section");section.className="comment-list";section.hidden=true;article.append(section);
+  commentsButton.onclick=()=>{section.hidden=!section.hidden;if(!section.dataset.loaded&& !section.hidden){section.dataset.loaded="1";loadComments(post,section,user);}};
+ }
+ async function loadComments(post,section,user){
+  section.replaceChildren();const heading=document.createElement("strong");heading.textContent="Community comments";section.append(heading);
+  const {data:comments,error}=await supabase.from("kindo_comments").select("id,author_id,parent_id,content,created_at").eq("post_id",post.id).eq("status","approved").order("created_at");
+  if(error){const p=document.createElement("p");p.textContent="Comments could not be loaded.";section.append(p);return;}
+  const roots=(comments||[]).filter(c=>!c.parent_id);
+  if(!roots.length){const p=document.createElement("p");p.className="muted";p.textContent="Be the first to share a thoughtful comment.";section.append(p);}
+  for(const c of roots){drawComment(c,comments,section,post,user);}
+  if(user){const form=document.createElement("form");form.className="comment-form";const input=document.createElement("input");input.maxLength=2000;input.required;input.placeholder="Write a comment…";const btn=document.createElement("button");btn.textContent="Send";form.append(input,btn);form.onsubmit=async e=>{e.preventDefault();btn.disabled=true;const {error}=await supabase.from("kindo_comments").insert({post_id:post.id,author_id:user.id,content:input.value.trim(),status:"pending"});btn.disabled=false;if(error){input.setCustomValidity(error.message);input.reportValidity();}else{input.value="";const note=document.createElement("p");note.className="muted";note.textContent="Your comment was sent for review and will appear after approval.";form.after(note);}};section.append(form);}else{const p=document.createElement("p");p.className="muted";p.textContent="Sign in to comment or reply.";section.append(p);}
+ }
+ function drawComment(comment,all,section,post,user){
+  const item=document.createElement("div");item.className="comment";const body=document.createElement("p");body.textContent=comment.content;const meta=document.createElement("p");meta.className="muted";meta.textContent=new Date(comment.created_at).toLocaleString();item.append(body,meta);
+  if(user){const reply=document.createElement("button");reply.textContent="Reply";reply.onclick=()=>{if(item.querySelector("form"))return;const form=document.createElement("form");form.className="comment-form";const input=document.createElement("input");input.required;input.maxLength=2000;input.placeholder="Write a reply…";const send=document.createElement("button");send.textContent="Send";form.append(input,send);form.onsubmit=async e=>{e.preventDefault();send.disabled=true;const {error}=await supabase.from("kindo_comments").insert({post_id:post.id,parent_id:comment.id,author_id:user.id,content:input.value.trim(),status:"pending"});if(error){send.disabled=false;input.setCustomValidity(error.message);input.reportValidity();}else{form.replaceWith(document.createTextNode(" Reply submitted for review."));}};item.append(form);};item.append(reply);}
+  section.append(item);for(const child of all.filter(x=>x.parent_id===comment.id)){const holder=document.createElement("div");holder.className="comment reply";section.append(holder);drawComment(child,[],holder,post,user);}
+ }
+ function renderPostList(containerId,posts,own=false,user=null){
   const box=$(containerId);if(!box)return;box.replaceChildren();
   if(!posts||!posts.length){const p=document.createElement("p");p.textContent=own?"You have not submitted anything yet.":"No approved contributions have been published yet.";box.appendChild(p);return;}
-  posts.forEach(post=>{const article=document.createElement("article");article.className="post";const tag=document.createElement("span");tag.className="tag";tag.textContent=own?({pending:"Awaiting review",published:"Published",rejected:"Not approved",unpublished:"Unpublished",deleted:"In deleted archive"})[post.status]||post.status:post.category;const h=document.createElement("h3");h.textContent=post.title;const p=document.createElement("p");p.className="muted";p.textContent=post.content;const d=document.createElement("p");d.className="muted";d.textContent=new Date(post.created_at).toLocaleDateString();article.append(tag,h,p,d);box.appendChild(article);});
+  posts.forEach(async post=>{const article=document.createElement("article");article.className="post";const tag=document.createElement("span");tag.className="tag";tag.textContent=own?({pending:"Awaiting review",published:"Published",rejected:"Not approved",unpublished:"Unpublished",deleted:"In deleted archive"})[post.status]||post.status:post.category;const h=document.createElement("h3");h.textContent=post.title;const p=document.createElement("p");p.className="muted";p.textContent=post.content;const d=document.createElement("p");d.className="muted";d.textContent=new Date(post.created_at).toLocaleDateString();article.append(tag,h,p,d);box.appendChild(article);if(post.status==="published"&&!own){await loadMedia(post.id,article);await loadPostInteractions(post,article,user);}else{await loadMedia(post.id,article);}});
  }
  async function loadCommunityPosts(user){
-  const pub=await supabase.from("kindo_posts").select("id,title,category,content,created_at").eq("status","published").order("published_at",{ascending:false}).limit(30);
-  if(pub.error)show("kindo-public-posts","Could not load approved contributions. Please try again later.",true);else renderPostList("kindo-public-posts",pub.data,false);
-  if(user){const own=await supabase.from("kindo_posts").select("id,title,category,content,status,created_at").eq("author_id",user.id).order("created_at",{ascending:false}).limit(30);if(own.error)show("kindo-my-posts","Could not load your submissions: "+own.error.message,true);else renderPostList("kindo-my-posts",own.data,true);}
+  const pub=await supabase.from("kindo_posts").select("id,title,category,content,created_at,status").eq("status","published").order("published_at",{ascending:false}).limit(30);
+  if(pub.error)show("kindo-public-posts","Could not load approved contributions. Please try again later.",true);else renderPostList("kindo-public-posts",pub.data,false,user);
+  if(user){const own=await supabase.from("kindo_posts").select("id,title,category,content,status,created_at").eq("author_id",user.id).order("created_at",{ascending:false}).limit(30);if(own.error)show("kindo-my-posts","Could not load your submissions: "+own.error.message,true);else renderPostList("kindo-my-posts",own.data,true,user);}
  }
  const postForm=$("kindo-post-form");
  if(postForm)postForm.addEventListener("submit",async e=>{
   e.preventDefault();const {data:{user}}=await supabase.auth.getUser();if(!user){show("kindo-post-message","Please sign in before submitting.",true);return;}
   busy(postForm,true);
-  const {error}=await supabase.from("kindo_posts").insert({author_id:user.id,category:$("kindo-post-category").value,title:$("kindo-post-title").value.trim(),content:$("kindo-post-content").value.trim(),status:"pending"});
+  const {data:created,error}=await supabase.from("kindo_posts").insert({author_id:user.id,category:$("kindo-post-category").value,title:$("kindo-post-title").value.trim(),content:$("kindo-post-content").value.trim(),status:"pending"}).select("id").single();
+  if(!error){
+   const files=Array.from($("kindo-post-media").files||[]);if(files.length>5){show("kindo-post-message","Please select no more than five media files.",true);busy(postForm,false);return;}
+   for(const file of files){const allowed=["image/jpeg","image/png","image/webp","image/gif","video/mp4","video/webm","video/quicktime"];if(!allowed.includes(file.type)||file.size>50*1024*1024){show("kindo-post-message","A file type is not supported or a file exceeds 50 MB.",true);busy(postForm,false);return;}}
+   for(const file of files){const kind=file.type.startsWith("video/")?"video":"image";const safe=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");const path=user.id+"/"+created.id+"/"+crypto.randomUUID()+"-"+safe;const uploaded=await supabase.storage.from("kindo-media").upload(path,file,{contentType:file.type,upsert:false});if(uploaded.error){show("kindo-post-message","Your text was submitted, but a media upload failed: "+uploaded.error.message,true);busy(postForm,false);return;}const saved=await supabase.from("kindo_post_media").insert({post_id:created.id,author_id:user.id,storage_path:path,media_type:kind,original_name:file.name,size_bytes:file.size});if(saved.error){show("kindo-post-message","Media uploaded but its record could not be saved: "+saved.error.message,true);busy(postForm,false);return;}}
+  }
   if(error)show("kindo-post-message","Submission failed: "+error.message,true);else{show("kindo-post-message","Your contribution has been received and is awaiting moderator review.");postForm.reset();await loadCommunityPosts(user);}
   busy(postForm,false);
  });
