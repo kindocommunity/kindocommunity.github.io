@@ -499,6 +499,8 @@ footer p + p { margin-top: 6px; }
           <select id="kindo-post-category" required><option>Community Story</option><option>Community Activity</option><option>Idea</option><option>Help Request</option></select>
           <label for="kindo-post-title">Title</label><input id="kindo-post-title" required minlength="5" maxlength="140" placeholder="Give your contribution a clear title">
           <label for="kindo-post-content">Description</label><textarea id="kindo-post-content" required minlength="20" maxlength="10000" rows="6" placeholder="Explain what happened, who participated and what result or impact was achieved."></textarea>
+          <label for="kindo-post-media">Photos and videos (up to 5 files, 50 MB each)</label><input id="kindo-post-media" type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime" multiple>
+          <p class="portal-note">Images: JPG, PNG, WebP, GIF. Videos: MP4, WebM, MOV.</p>
           <button type="submit">Submit for Review</button>
           <p id="kindo-post-message" class="portal-note" aria-live="polite"></p>
         </form>
@@ -1365,20 +1367,52 @@ footer p + p { margin-top: 6px; }
     event.preventDefault();
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) { show("kindo-post-message", "Please sign in before submitting.", true); return; }
+    const mediaInput = $("kindo-post-media");
+    const files = Array.from(mediaInput?.files || []);
+    const allowed = ["image/jpeg","image/png","image/webp","image/gif","video/mp4","video/webm","video/quicktime"];
+    if (files.length > 5) { show("kindo-post-message", "Please choose no more than 5 files.", true); return; }
+    for (const file of files) {
+      if (!allowed.includes(file.type) || file.size > 50 * 1024 * 1024) {
+        show("kindo-post-message", "Each file must be JPG, PNG, WebP, GIF, MP4, WebM or MOV and no larger than 50 MB.", true);
+        return;
+      }
+    }
     setBusy(postForm, true);
-    const { error } = await supabase.from("kindo_posts").insert({
+    const { data: created, error } = await supabase.from("kindo_posts").insert({
       author_id: user.id,
       category: $("kindo-post-category").value,
       title: $("kindo-post-title").value.trim(),
       content: $("kindo-post-content").value.trim(),
       status: "pending"
-    });
-    if (error) show("kindo-post-message", "Submission failed: " + error.message, true);
-    else {
-      show("kindo-post-message", "Your contribution has been received and is awaiting moderator review.");
-      postForm.reset();
-      await loadCommunityPosts(user);
+    }).select("id").single();
+    if (error) {
+      show("kindo-post-message", "Submission failed: " + error.message, true);
+      setBusy(postForm, false);
+      return;
     }
+    for (const file of files) {
+      const kind = file.type.startsWith("video/") ? "video" : "image";
+      const safe = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+      const path = user.id + "/" + created.id + "/" + crypto.randomUUID() + "-" + safe;
+      const uploaded = await supabase.storage.from("kindo-media").upload(path, file, { contentType: file.type, upsert: false });
+      if (uploaded.error) {
+        show("kindo-post-message", "Your text was submitted, but a media upload failed: " + uploaded.error.message, true);
+        setBusy(postForm, false);
+        return;
+      }
+      const saved = await supabase.from("kindo_post_media").insert({
+        post_id: created.id, author_id: user.id, storage_path: path,
+        media_type: kind, original_name: file.name, size_bytes: file.size
+      });
+      if (saved.error) {
+        show("kindo-post-message", "Media uploaded but its record could not be saved: " + saved.error.message, true);
+        setBusy(postForm, false);
+        return;
+      }
+    }
+    show("kindo-post-message", "Your contribution has been received and is awaiting moderator review.");
+    postForm.reset();
+    await loadCommunityPosts(user);
     setBusy(postForm, false);
   });
 
