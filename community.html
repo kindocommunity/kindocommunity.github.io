@@ -168,9 +168,10 @@ footer .page-shell{display:flex;justify-content:space-between;gap:12px;flex-wrap
   const paint=()=>{like.textContent=(liked?"♥ Liked (":"♥ Like (")+total+")";};paint();
   like.onclick=async()=>{like.disabled=true;const result=liked?await supabase.from("kindo_post_likes").delete().eq("post_id",post.id).eq(user?"user_id":"visitor_id",user?user.id:visitorId):await supabase.from("kindo_post_likes").insert(user?{post_id:post.id,user_id:user.id}:{post_id:post.id,visitor_id:visitorId});if(result.error)show("kindo-login-message","Could not update your like: "+result.error.message,true);else{liked=!liked;total=Math.max(0,total+(liked?1:-1));paint();}like.disabled=false;};
 
-  const commentsButton=document.createElement("button");commentsButton.textContent="Comments";actions.append(like,commentsButton);article.append(actions);
-  const section=document.createElement("section");section.className="comment-list";section.hidden=true;article.append(section);
-  commentsButton.onclick=()=>{section.hidden=!section.hidden;if(!section.dataset.loaded&& !section.hidden){section.dataset.loaded="1";loadComments(post,section,user);}};
+  const commentsButton=document.createElement("button");commentsButton.textContent="Hide Comments";actions.append(like,commentsButton);article.append(actions);
+  const section=document.createElement("section");section.className="comment-list";section.hidden=false;section.dataset.loaded="1";article.append(section);
+  loadComments(post,section,user);
+  commentsButton.onclick=()=>{section.hidden=!section.hidden;commentsButton.textContent=section.hidden?"Show Comments":"Hide Comments";};
  }
  async function loadComments(post,section,user){
   section.replaceChildren();const heading=document.createElement("strong");heading.textContent="Community comments";section.append(heading);
