@@ -172,6 +172,8 @@ footer .page-shell{display:flex;justify-content:space-between;gap:12px;flex-wrap
   e.preventDefault();busy(login,true);
   const {error}=await supabase.auth.signInWithPassword({email:$("kindo-login-email").value.trim(),password:$("kindo-login-password").value});
   show("kindo-login-message",error?error.message:"You are signed in.",!!error);busy(login,false);
+  const next=new URLSearchParams(window.location.search).get("next");
+  if(!error && ["admin-dashboard.html","member-dashboard.html"].includes(next)){window.location.assign(next);}
  });
  const reset=$("kindo-reset-password");
  if(reset) reset.addEventListener("click",async()=>{
