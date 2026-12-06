@@ -29,6 +29,7 @@
 <section class="panel"><div class="heading"><h2>Rejected Contributions</h2></div><div id="rejected-list" class="muted">Loading…</div></section>
 <section class="panel"><div class="heading"><h2>Unpublished Contributions</h2></div><p class="muted">These contributions are hidden from the public feed but retained. You can publish them again or move them to the deleted archive.</p><div id="unpublished-list" class="muted">Loading…</div></section>
 <section class="panel"><div class="heading"><h2>Deleted Contributions</h2></div><p class="muted">These contributions are kept in a private archive. Restore them to the unpublished section when needed.</p><div id="deleted-list" class="muted">Loading…</div></section>
+<section class="panel"><div class="heading"><h2>Pending Comment Reviews</h2><button class="btn secondary" id="refresh-comments" type="button">Refresh Comments</button></div><p class="muted">Member comments and replies stay private until approved. Review them here before they appear under public contributions.</p><div id="pending-comments" class="muted">Loading…</div></section>
 <section class="panel"><h2 style="margin:0;color:var(--navy);font-size:18px">Administration boundaries</h2><p class="muted">Normal deletion moves a contribution to the Deleted Contributions archive; it is not physically erased. Archived contributions can be restored. Physical deletion is disabled from this dashboard. Member account listing, suspension, comment moderation, reports and audit history require additional protected database functions.</p><p id="admin-message" class="muted" aria-live="polite"></p></section>
 </div>
 </main>
@@ -82,7 +83,7 @@
   const {error}=await supabase.from("kindo_posts").update(update).eq("id",post.id).eq("status",post.status);
   if(error){say("Action failed: "+error.message,true);button.disabled=false;return;}
   say(status==="deleted"?"Contribution moved to the deleted archive.":status==="unpublished"?"Contribution is now unpublished.":status==="published"?"Contribution published.":"Contribution status updated.");
-  await loadData();
+  await loadData();await loadPendingComments();
  }
  async function loadData(){
   $("refresh").disabled=true;
@@ -98,6 +99,18 @@
   fillList("unpublished-list",unpublished,"unpublished");fillList("deleted-list",deleted,"deleted");
   $("refresh").disabled=false;
  }
+
+ async function loadPendingComments(){
+  const box=$("pending-comments");box.textContent="Loading…";
+  const {data:rows,error}=await supabase.from("kindo_comments").select("id,post_id,author_id,parent_id,content,created_at,status").eq("status","pending").order("created_at").limit(200);
+  if(error){box.textContent="Could not load comments: "+error.message;return;}
+  box.replaceChildren();if(!rows?.length){const p=document.createElement("p");p.className="empty";p.textContent="No comments awaiting review.";box.append(p);return;}
+  for(const row of rows){const article=document.createElement("article");article.className="post";const body=document.createElement("p");body.textContent=row.content;const meta=document.createElement("p");meta.className="meta";meta.textContent="Submitted: "+date(row.created_at)+" · "+(row.parent_id?"Reply":"Comment")+" · Post: "+row.post_id;article.append(body,meta);
+   const actions=document.createElement("div");actions.className="actions";
+   for(const [label,status,cls] of [["Approve","approved","btn"],["Reject","rejected","btn danger"]]){const b=document.createElement("button");b.className=cls;b.textContent=label;b.onclick=async()=>{b.disabled=true;const {error}=await supabase.from("kindo_comments").update({status,updated_at:new Date().toISOString()}).eq("id",row.id).eq("status","pending");if(error){say("Comment action failed: "+error.message,true);b.disabled=false;}else{say("Comment review saved.");await loadPendingComments();}};actions.append(b);}
+   article.append(actions);box.append(article);
+  }
+ }
  async function start(){
   const {data:{session}}=await supabase.auth.getSession();
   if(!session){$("access-state").innerHTML='<p>You are not signed in.</p><p class="muted">Sign in through the KINDO Community page, then return here.</p><a class="btn" href="community.html?next=admin-dashboard.html#login">Go to Member Login</a>';return;}
@@ -107,6 +120,7 @@
   await loadData();
  }
  $("refresh").addEventListener("click",loadData);
+ $("refresh-comments").addEventListener("click",loadPendingComments);
  $("signout").addEventListener("click",async()=>{const {error}=await supabase.auth.signOut();if(error)say(error.message,true);else location.href="community.html";});
  supabase.auth.onAuthStateChange(()=>{start();});
  start();
