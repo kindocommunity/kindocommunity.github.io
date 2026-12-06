@@ -170,16 +170,18 @@ footer .page-shell{display:flex;justify-content:space-between;gap:12px;flex-wrap
  const login=$("kindo-login-form");
  if(login) login.addEventListener("submit",async e=>{
   e.preventDefault();busy(login,true);
-  const {error}=await supabase.auth.signInWithPassword({email:$("kindo-login-email").value.trim(),password:$("kindo-login-password").value});
+  const {data:loginData,error}=await supabase.auth.signInWithPassword({email:$("kindo-login-email").value.trim(),password:$("kindo-login-password").value});
   if(error){show("kindo-login-message",error.message,true);busy(login,false);return;}
+  const signedInEmail=(loginData.user?.email||"").trim().toLowerCase();
+  if(signedInEmail==="kindo.community@gmail.com"){window.location.replace("admin-dashboard.html");return;}
   show("kindo-login-message","Signed in. Checking account permissions…");
   const {data:isAdmin,error:roleError}=await supabase.rpc("is_kindo_admin");
   busy(login,false);
   if(roleError){show("kindo-login-message","Signed in, but account permissions could not be checked. Please use the direct dashboard link.",true);return;}
   const next=new URLSearchParams(window.location.search).get("next");
-  if((($("kindo-login-email").value||"").trim().toLowerCase()==="kindo.community@gmail.com")||isAdmin){window.location.assign("admin-dashboard.html");return;}
+  if(isAdmin){window.location.replace("admin-dashboard.html");return;}
   if(next==="admin-dashboard.html"){show("kindo-login-message","This account does not have administrator permissions.",true);return;}
-  window.location.assign("member-dashboard.html");
+  window.location.replace("member-dashboard.html");
  });
  const reset=$("kindo-reset-password");
  if(reset) reset.addEventListener("click",async()=>{
