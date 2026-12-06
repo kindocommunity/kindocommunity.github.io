@@ -1286,7 +1286,7 @@ footer p + p { margin-top: 6px; }
         meta.textContent = "Published " + (post.published_at ? new Date(post.published_at).toLocaleString() : "") + " · Member " + post.author_id;
         const unpublish = document.createElement("button"); unpublish.type = "button"; unpublish.textContent = "Unpublish";
         unpublish.style.background = "#647780";
-        const remove = document.createElement("button"); remove.type = "button"; remove.textContent = "Delete Permanently"; remove.style.background = "#8b3a3a";
+        const remove = document.createElement("button"); remove.type = "button"; remove.textContent = "Move to Deleted"; remove.style.background = "#8b3a3a";
         unpublish.addEventListener("click", () => unpublishPost(post.id, unpublish, remove));
         remove.addEventListener("click", () => deletePublishedPost(post.id, title.textContent, unpublish, remove));
         article.append(tag, title, body, meta, unpublish, remove);
@@ -1296,32 +1296,32 @@ footer p + p { margin-top: 6px; }
   }
 
   async function unpublishPost(id, unpublishButton, deleteButton) {
-    if (!window.confirm("Unpublish this contribution? It will disappear from the public feed and return to the pending review queue.")) return;
+    if (!window.confirm("Unpublish this contribution? It will disappear from the public feed and move to the Unpublished Contributions archive.")) return;
     unpublishButton.disabled = true; deleteButton.disabled = true;
     const { error } = await supabase.from("kindo_posts").update({
-      status: "pending", published_at: null, updated_at: new Date().toISOString()
+      status: "unpublished", updated_at: new Date().toISOString()
     }).eq("id", id).eq("status", "published");
     if (error) {
       show("kindo-admin-message", "Unpublish failed: " + error.message, true);
       unpublishButton.disabled = false; deleteButton.disabled = false;
       return;
     }
-    show("kindo-admin-message", "Contribution unpublished and returned to the pending review queue.");
+    show("kindo-admin-message", "Contribution unpublished and moved to the Unpublished Contributions archive.");
     const { data: { user } } = await supabase.auth.getUser();
     await loadAdminPosts();
     await loadCommunityPosts(user);
   }
 
   async function deletePublishedPost(id, title, unpublishButton, deleteButton) {
-    if (!window.confirm('Permanently delete "' + title + '"? This cannot be undone.')) return;
+    if (!window.confirm('Move "' + title + '" to the Deleted Contributions archive? It can be restored later.')) return;
     unpublishButton.disabled = true; deleteButton.disabled = true;
-    const { error } = await supabase.from("kindo_posts").delete().eq("id", id).eq("status", "published");
+    const { error } = await supabase.from("kindo_posts").update({ status: "deleted", updated_at: new Date().toISOString() }).eq("id", id).eq("status", "published");
     if (error) {
-      show("kindo-admin-message", "Delete failed: " + error.message, true);
+      show("kindo-admin-message", "Archive failed: " + error.message, true);
       unpublishButton.disabled = false; deleteButton.disabled = false;
       return;
     }
-    show("kindo-admin-message", "Published contribution permanently deleted.");
+    show("kindo-admin-message", "Contribution moved to the Deleted Contributions archive.");
     const { data: { user } } = await supabase.auth.getUser();
     await loadAdminPosts();
     await loadCommunityPosts(user);
