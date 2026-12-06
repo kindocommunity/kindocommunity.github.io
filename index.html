@@ -1477,7 +1477,7 @@ footer p + p { margin-top: 6px; }
   async function loadCommunityPosts(user) {
     window.kindoCurrentUser = user || null;
     const publicResult = await supabase.from("kindo_posts")
-      .select("id,title,category,content,created_at")
+      .select("id,title,category,content,status,created_at")
       .eq("status", "published").order("published_at", { ascending: false }).limit(30);
     if (publicResult.error) show("kindo-public-posts", "Could not load approved contributions. Please try again later.", true);
     else renderPostList("kindo-public-posts", publicResult.data, false);
