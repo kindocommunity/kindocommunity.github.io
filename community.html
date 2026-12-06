@@ -189,11 +189,10 @@ footer .page-shell{display:flex;justify-content:space-between;gap:12px;flex-wrap
  const postForm=$("kindo-post-form");
  if(postForm)postForm.addEventListener("submit",async e=>{
   e.preventDefault();const {data:{user}}=await supabase.auth.getUser();if(!user){show("kindo-post-message","Please sign in before submitting.",true);return;}
+  const files=Array.from($("kindo-post-media").files||[]);const allowed=["image/jpeg","image/png","image/webp","image/gif","video/mp4","video/webm","video/quicktime"];if(files.length>5||files.some(file=>!allowed.includes(file.type)||file.size>50*1024*1024)){show("kindo-post-message","Choose up to five supported image or video files, each no larger than 50 MB.",true);return;}
   busy(postForm,true);
   const {data:created,error}=await supabase.from("kindo_posts").insert({author_id:user.id,category:$("kindo-post-category").value,title:$("kindo-post-title").value.trim(),content:$("kindo-post-content").value.trim(),status:"pending"}).select("id").single();
   if(!error){
-   const files=Array.from($("kindo-post-media").files||[]);if(files.length>5){show("kindo-post-message","Please select no more than five media files.",true);busy(postForm,false);return;}
-   for(const file of files){const allowed=["image/jpeg","image/png","image/webp","image/gif","video/mp4","video/webm","video/quicktime"];if(!allowed.includes(file.type)||file.size>50*1024*1024){show("kindo-post-message","A file type is not supported or a file exceeds 50 MB.",true);busy(postForm,false);return;}}
    for(const file of files){const kind=file.type.startsWith("video/")?"video":"image";const safe=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");const path=user.id+"/"+created.id+"/"+crypto.randomUUID()+"-"+safe;const uploaded=await supabase.storage.from("kindo-media").upload(path,file,{contentType:file.type,upsert:false});if(uploaded.error){show("kindo-post-message","Your text was submitted, but a media upload failed: "+uploaded.error.message,true);busy(postForm,false);return;}const saved=await supabase.from("kindo_post_media").insert({post_id:created.id,author_id:user.id,storage_path:path,media_type:kind,original_name:file.name,size_bytes:file.size});if(saved.error){show("kindo-post-message","Media uploaded but its record could not be saved: "+saved.error.message,true);busy(postForm,false);return;}}
   }
   if(error)show("kindo-post-message","Submission failed: "+error.message,true);else{show("kindo-post-message","Your contribution has been received and is awaiting moderator review.");postForm.reset();await loadCommunityPosts(user);}
