@@ -1241,31 +1241,36 @@ footer p + p { margin-top: 6px; }
     if (wrap.childNodes.length) article.appendChild(wrap);
   }
 
+  function getKindoVisitorId() {
+    let id = localStorage.getItem("kindo-visitor-id");
+    if (!id) { id = crypto.randomUUID(); localStorage.setItem("kindo-visitor-id", id); }
+    return id;
+  }
+
   async function addPostSocial(post, article, user) {
     const actions = document.createElement("div");
     actions.className = "portal-social";
     const likeButton = document.createElement("button");
     likeButton.type = "button";
-    likeButton.disabled = !user;
+    const visitorId = user ? null : getKindoVisitorId();
+    const likeQuery = () => {
+      let q = supabase.from("kindo_post_likes").select("id").eq("post_id", post.id);
+      return user ? q.eq("user_id", user.id) : q.eq("visitor_id", visitorId).is("user_id", null);
+    };
     const { count: likeCount, error: countError } = await supabase.from("kindo_post_likes")
       .select("*", { count: "exact", head: true }).eq("post_id", post.id);
     if (countError) console.error("KINDO like count:", countError);
-    let liked = false;
-    if (user) {
-      const { data: mine, error: mineError } = await supabase.from("kindo_post_likes")
-        .select("id").eq("post_id", post.id).eq("user_id", user.id).maybeSingle();
-      if (mineError) console.error("KINDO like state:", mineError);
-      liked = !!mine;
-    }
+    const { data: mine, error: mineError } = await likeQuery().maybeSingle();
+    if (mineError) console.error("KINDO like state:", mineError);
+    let liked = !!mine;
     let likes = likeCount || 0;
     const paintLike = () => { likeButton.textContent = (liked ? "♥ Liked (" : "♡ Like (") + likes + ")"; };
     paintLike();
     likeButton.addEventListener("click", async () => {
-      if (!user) return;
       likeButton.disabled = true;
       const result = liked
-        ? await supabase.from("kindo_post_likes").delete().eq("post_id", post.id).eq("user_id", user.id)
-        : await supabase.from("kindo_post_likes").insert({ post_id: post.id, user_id: user.id });
+        ? await supabase.from("kindo_post_likes").delete().eq("post_id", post.id).eq(user ? "user_id" : "visitor_id", user ? user.id : visitorId)
+        : await supabase.from("kindo_post_likes").insert(user ? { post_id: post.id, user_id: user.id } : { post_id: post.id, visitor_id: visitorId });
       if (result.error) {
         show("kindo-public-posts", "Like could not be saved: " + result.error.message, true);
       } else {
