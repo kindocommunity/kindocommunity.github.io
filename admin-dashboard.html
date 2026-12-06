@@ -21,11 +21,15 @@
 <div class="stat"><span>Awaiting review</span><strong id="stat-pending">—</strong></div>
 <div class="stat"><span>Published</span><strong id="stat-published">—</strong></div>
 <div class="stat"><span>Rejected</span><strong id="stat-rejected">—</strong></div>
+<div class="stat"><span>Unpublished</span><strong id="stat-unpublished">—</strong></div>
+<div class="stat"><span>Deleted</span><strong id="stat-deleted">—</strong></div>
 </section>
 <section class="panel"><div class="heading"><h2>Pending Contributions</h2><button class="btn secondary" id="refresh" type="button">Refresh</button></div><p class="muted">Approve only contributions that meet the community publishing principles. Rejected posts remain recorded.</p><div id="pending-list" class="muted">Loading…</div></section>
 <section class="panel"><div class="heading"><h2>Published Contributions</h2></div><div id="published-list" class="muted">Loading…</div></section>
 <section class="panel"><div class="heading"><h2>Rejected Contributions</h2></div><div id="rejected-list" class="muted">Loading…</div></section>
-<section class="panel"><h2 style="margin:0;color:var(--navy);font-size:18px">Administration boundaries</h2><p class="muted">This dashboard currently manages community posts only. Member account listing, suspension, comment moderation, reports and audit history require additional protected database functions and will not be simulated here.</p><p id="admin-message" class="muted" aria-live="polite"></p></section>
+<section class="panel"><div class="heading"><h2>Unpublished Contributions</h2></div><p class="muted">These contributions are hidden from the public feed but retained. You can publish them again or move them to the deleted archive.</p><div id="unpublished-list" class="muted">Loading…</div></section>
+<section class="panel"><div class="heading"><h2>Deleted Contributions</h2></div><p class="muted">These contributions are kept in a private archive. Restore them to the unpublished section when needed.</p><div id="deleted-list" class="muted">Loading…</div></section>
+<section class="panel"><h2 style="margin:0;color:var(--navy);font-size:18px">Administration boundaries</h2><p class="muted">Normal deletion moves a contribution to the Deleted Contributions archive; it is not physically erased. Archived contributions can be restored. Physical deletion is disabled from this dashboard. Member account listing, suspension, comment moderation, reports and audit history require additional protected database functions.</p><p id="admin-message" class="muted" aria-live="polite"></p></section>
 </div>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -48,9 +52,16 @@
    const reject=document.createElement("button");reject.className="btn danger";reject.textContent="Reject";reject.onclick=()=>changeStatus(post,"rejected",reject);
    actions.append(approve,reject);
   }else if(status==="published"){
-   const unpublish=document.createElement("button");unpublish.className="btn secondary";unpublish.textContent="Return to review";unpublish.onclick=()=>changeStatus(post,"pending",unpublish);
-   const del=document.createElement("button");del.className="btn danger";del.textContent="Delete permanently";del.onclick=()=>deletePost(post,del);
-   actions.append(unpublish,del);
+   const unpublish=document.createElement("button");unpublish.className="btn secondary";unpublish.textContent="Unpublish";unpublish.onclick=()=>changeStatus(post,"unpublished",unpublish);
+   const archive=document.createElement("button");archive.className="btn danger";archive.textContent="Move to Deleted";archive.onclick=()=>changeStatus(post,"deleted",archive);
+   actions.append(unpublish,archive);
+  }else if(status==="unpublished"){
+   const publish=document.createElement("button");publish.className="btn";publish.textContent="Publish";publish.onclick=()=>changeStatus(post,"published",publish);
+   const archive=document.createElement("button");archive.className="btn danger";archive.textContent="Move to Deleted";archive.onclick=()=>changeStatus(post,"deleted",archive);
+   actions.append(publish,archive);
+  }else if(status==="deleted"){
+   const restore=document.createElement("button");restore.className="btn secondary";restore.textContent="Restore to Unpublished";restore.onclick=()=>changeStatus(post,"unpublished",restore);
+   actions.append(restore);
   }else{
    const restore=document.createElement("button");restore.className="btn secondary";restore.textContent="Return to review";restore.onclick=()=>changeStatus(post,"pending",restore);
    actions.append(restore);
@@ -63,29 +74,28 @@
   rows.forEach(p=>box.append(makePost(p,status)));
  }
  async function changeStatus(post,status,button){
-  const promptText=status==="published"?"Publish this contribution?":status==="rejected"?"Reject this contribution?":"Return this contribution to the review queue?";
+  const promptText=status==="published"?"Publish this contribution?":status==="rejected"?"Reject this contribution?":status==="unpublished"?(post.status==="deleted"?"Restore this contribution to the unpublished archive?":"Unpublish this contribution? It will be hidden from the public feed."):"Move this contribution to the deleted archive? It will be retained and can be restored.";
   if(!window.confirm(promptText))return;
   button.disabled=true;
-  const {error}=await supabase.from("kindo_posts").update({status,published_at:status==="published"?new Date().toISOString():null,updated_at:new Date().toISOString()}).eq("id",post.id).eq("status",post.status);
+  const update={status,updated_at:new Date().toISOString()};
+  if(status==="published")update.published_at=new Date().toISOString();
+  const {error}=await supabase.from("kindo_posts").update(update).eq("id",post.id).eq("status",post.status);
   if(error){say("Action failed: "+error.message,true);button.disabled=false;return;}
-  say("Contribution status updated.");await loadData();
- }
- async function deletePost(post,button){
-  if(!window.confirm('Permanently delete "'+post.title+'"? This cannot be undone.'))return;
-  button.disabled=true;
-  const {error}=await supabase.from("kindo_posts").delete().eq("id",post.id).eq("status","published");
-  if(error){say("Delete failed: "+error.message,true);button.disabled=false;return;}
-  say("Contribution permanently deleted.");await loadData();
+  say(status==="deleted"?"Contribution moved to the deleted archive.":status==="unpublished"?"Contribution is now unpublished.":status==="published"?"Contribution published.":"Contribution status updated.");
+  await loadData();
  }
  async function loadData(){
   $("refresh").disabled=true;
-  const results=await Promise.all(["pending","published","rejected"].map(status=>supabase.from("kindo_posts").select("id,title,category,content,status,created_at,published_at,author_id").eq("status",status).order("created_at",{ascending:status==="pending"}).limit(200)));
+  const statuses=["pending","published","rejected","unpublished","deleted"];
+  const results=await Promise.all(statuses.map(status=>supabase.from("kindo_posts").select("id,title,category,content,status,created_at,published_at,author_id").eq("status",status).order("created_at",{ascending:status==="pending"}).limit(200)));
   const errors=results.filter(r=>r.error);
   if(errors.length){say("Some data could not be loaded: "+errors.map(x=>x.error.message).join(" · "),true);$("refresh").disabled=false;return;}
-  const [pending,published,rejected]=results.map(r=>r.data||[]);
-  $("stat-total").textContent=pending.length+published.length+rejected.length;
+  const [pending,published,rejected,unpublished,deleted]=results.map(r=>r.data||[]);
+  $("stat-total").textContent=pending.length+published.length+rejected.length+unpublished.length+deleted.length;
   $("stat-pending").textContent=pending.length;$("stat-published").textContent=published.length;$("stat-rejected").textContent=rejected.length;
+  $("stat-unpublished").textContent=unpublished.length;$("stat-deleted").textContent=deleted.length;
   fillList("pending-list",pending,"pending");fillList("published-list",published,"published");fillList("rejected-list",rejected,"rejected");
+  fillList("unpublished-list",unpublished,"unpublished");fillList("deleted-list",deleted,"deleted");
   $("refresh").disabled=false;
  }
  async function start(){
