@@ -256,8 +256,10 @@ footer .page-shell{display:flex;justify-content:space-between;gap:12px;flex-wrap
   article.append(panel);
   const fail=message=>{status.textContent=message;status.style.color="#b42318";};
   try{
+   status.textContent="Checking current media…";
    const {data:existing,error:mediaError}=await supabase.from("kindo_post_media").select("id,original_name,media_type").eq("post_id",post.id).order("created_at");
    if(mediaError){fail("Could not load current media: "+mediaError.message);return;}
+   status.textContent="Checking pending edit requests…";
    const {data:pending,error:pendingError}=await supabase.from("kindo_post_edits").select("id").eq("post_id",post.id).eq("status","pending").maybeSingle();
    if(pendingError){fail("Could not check pending edits: "+pendingError.message);return;}
    if(pending){fail("This contribution already has an edit awaiting administrator review.");return;}
