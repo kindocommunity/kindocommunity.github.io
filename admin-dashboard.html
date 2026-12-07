@@ -175,6 +175,15 @@
    if(row.details){const details=document.createElement("p");details.textContent="Details: "+row.details;article.append(details);}
    if(row.admin_note){const note=document.createElement("p");note.className="meta";note.textContent="Moderator note: "+row.admin_note;article.append(note);}
    const actions=document.createElement("div");actions.className="actions";
+   if(row.status==="open"||row.status==="reviewed"){
+    const confirm=document.createElement("button");confirm.className="btn danger";confirm.textContent="Confirm Violation & Notify Member";confirm.onclick=async()=>{
+     if(!window.confirm("Confirm this violation and privately notify the comment author? The reporter's identity will not be disclosed."))return;
+     confirm.disabled=true;
+     const {error}=await supabase.rpc("admin_confirm_kindo_report_violation",{p_report_id:row.id});
+     if(error){say("Could not confirm violation: "+error.message,true);confirm.disabled=false;}
+     else{say("Violation confirmed. The comment author has been privately notified.");await loadCommentReports();}
+    };actions.append(confirm);
+   }
    if(row.status==="open"){
     const b=document.createElement("button");b.className="btn";b.textContent="Mark Reviewed";b.onclick=async()=>{
      b.disabled=true;
