@@ -257,12 +257,8 @@ footer .page-shell{display:flex;justify-content:space-between;gap:12px;flex-wrap
   const fail=message=>{status.textContent=message;status.style.color="#b42318";};
   try{
    status.textContent="Checking current media…";
-   const {data:existing,error:mediaError}=await supabase.from("kindo_post_media").select("id,original_name,media_type").eq("post_id",post.id).order("created_at");
+   const {data:existing,error:mediaError}=await supabase.from("kindo_post_media").select("id,storage_path,original_name,media_type").eq("post_id",post.id).order("created_at");
    if(mediaError){fail("Could not load current media: "+mediaError.message);return;}
-   status.textContent="Checking pending edit requests…";
-   const {data:pending,error:pendingError}=await supabase.from("kindo_post_edits").select("id").eq("post_id",post.id).eq("status","pending").maybeSingle();
-   if(pendingError){fail("Could not check pending edits: "+pendingError.message);return;}
-   if(pending){fail("This contribution already has an edit awaiting administrator review.");return;}
    status.remove();closeButton.remove();
    const form=document.createElement("form");
    const categoryLabel=document.createElement("label");categoryLabel.textContent="Content type";
@@ -275,9 +271,9 @@ footer .page-shell{display:flex;justify-content:space-between;gap:12px;flex-wrap
    const replaceLabel=document.createElement("label");const replace=document.createElement("input");replace.type="checkbox";replace.style.display="inline-block";replace.style.width="auto";replaceLabel.append(replace,document.createTextNode(" Replace all current photos/videos (select files to add new media, or leave empty to remove all)"));
    const filesLabel=document.createElement("label");filesLabel.textContent="New photos and videos (up to 10 files, 50 MB each)";
    const files=document.createElement("input");files.type="file";files.multiple=true;files.accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime";
-   const note=document.createElement("p");note.className="muted";note.textContent="Your changes will be sent to an administrator. The published version stays visible until approval.";
+   const note=document.createElement("p");note.className="muted";note.textContent="Your changes are saved directly. Your contribution stays published if it was already public.";
    const actions=document.createElement("div");actions.className="post-actions";
-   const save=document.createElement("button");save.type="submit";save.textContent="Submit Changes for Review";
+   const save=document.createElement("button");save.type="submit";save.textContent="Save Changes";
    const cancel=document.createElement("button");cancel.type="button";cancel.textContent="Cancel";cancel.onclick=()=>panel.remove();
    actions.append(save,cancel);form.append(categoryLabel,titleLabel,contentLabel,current,replaceLabel,filesLabel,files,note,actions);panel.append(form);
    form.onsubmit=async e=>{
@@ -285,18 +281,23 @@ footer .page-shell{display:flex;justify-content:space-between;gap:12px;flex-wrap
     if(chosen.length>10||chosen.some(f=>!allowed.includes(f.type)||f.size>50*1024*1024)){fail("Choose up to 10 supported files, each no larger than 50 MB.");return;}
     if(chosen.length&&!replace.checked){fail("Select the replace option before uploading replacement media.");return;}
     save.disabled=true;cancel.disabled=true;
-    const {data:edit,error}=await supabase.from("kindo_post_edits").insert({post_id:post.id,author_id:user.id,title:title.value.trim(),category:category.value,content:content.value.trim(),status:"pending",replace_media:replace.checked}).select("id").single();
-    if(error){fail("Could not submit edit: "+error.message);save.disabled=false;cancel.disabled=false;return;}
-    let failed=null;
+    const uploadedPaths=[];const media=[];
     for(const file of chosen){
-     const kind=file.type.startsWith("video/")?"video":"image";const safe=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");const path=user.id+"/"+post.id+"/edits/"+edit.id+"/"+crypto.randomUUID()+"-"+safe;
+     const kind=file.type.startsWith("video/")?"video":"image";const safe=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");const path=user.id+"/"+post.id+"/direct-edits/"+crypto.randomUUID()+"-"+safe;
      const uploaded=await supabase.storage.from("kindo-media").upload(path,file,{contentType:file.type,upsert:false});
-     if(uploaded.error){failed=uploaded.error.message;break;}
-     const saved=await supabase.from("kindo_post_edit_media").insert({edit_id:edit.id,author_id:user.id,storage_path:path,media_type:kind,original_name:file.name,size_bytes:file.size});
-     if(saved.error){failed=saved.error.message;break;}
+     if(uploaded.error){fail("Upload failed: "+uploaded.error.message);save.disabled=false;cancel.disabled=false;return;}
+     uploadedPaths.push(path);media.push({storage_path:path,media_type:kind,original_name:file.name,size_bytes:file.size});
     }
-    if(failed){fail("Edit request was created but media upload failed: "+failed+". Please contact the administrator before submitting another edit.");save.disabled=false;cancel.disabled=false;return;}
-    panel.replaceChildren(heading);const done=document.createElement("p");done.className="muted";done.textContent="Your changes have been submitted for administrator review. The published version remains visible.";panel.append(done);
+    const {error}=await supabase.rpc("save_own_kindo_post_edit",{p_post_id:post.id,p_title:title.value.trim(),p_category:category.value,p_content:content.value.trim(),p_replace_media:replace.checked,p_media:media});
+    if(error){
+     if(uploadedPaths.length)await supabase.storage.from("kindo-media").remove(uploadedPaths);
+     fail("Could not save changes: "+error.message);save.disabled=false;cancel.disabled=false;return;
+    }
+    if(replace.checked&&existing?.length){
+     const oldPaths=existing.map(x=>x.storage_path).filter(Boolean);
+     if(oldPaths.length)await supabase.storage.from("kindo-media").remove(oldPaths);
+    }
+    panel.replaceChildren(heading);const done=document.createElement("p");done.className="muted";done.textContent="Changes saved successfully.";panel.append(done);
     await loadCommunityPosts(user);
    };
   }catch(error){fail("The editor could not open: "+(error?.message||String(error)));}
