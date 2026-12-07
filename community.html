@@ -221,7 +221,7 @@ footer .page-shell{display:flex;justify-content:space-between;gap:12px;flex-wrap
       send.disabled=false;
       if(error.code==="23505"){form.replaceWith(document.createTextNode(" You have already reported this comment."));}
       else{show("kindo-login-message","Could not submit report: "+error.message,true);}
-     }else{form.replaceWith(document.createTextNode(" Report submitted for moderator review."));}
+     }else{show("kindo-login-message","Report submitted. This comment is now hidden while moderators review it.");await loadComments(post,section,user);}
     };
     item.append(form);
    };
