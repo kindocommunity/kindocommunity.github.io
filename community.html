@@ -236,7 +236,61 @@ footer .page-shell{display:flex;justify-content:space-between;gap:12px;flex-wrap
  function renderPostList(containerId,posts,own=false,user=null){
   const box=$(containerId);if(!box)return;box.replaceChildren();
   if(!posts||!posts.length){const p=document.createElement("p");p.textContent=own?"You have not submitted anything yet.":"No approved contributions have been published yet.";box.appendChild(p);return;}
-  posts.forEach(async post=>{const article=document.createElement("article");article.className="post";const tag=document.createElement("span");tag.className="tag";tag.textContent=own?({pending:"Awaiting review",published:"Published",rejected:"Not approved",unpublished:"Unpublished",deleted:"In deleted archive"})[post.status]||post.status:post.category;const h=document.createElement("h3");h.textContent=post.title;const p=document.createElement("p");p.className="muted";p.textContent=post.content;const d=document.createElement("p");d.className="muted";d.textContent=new Date(post.created_at).toLocaleDateString();article.append(tag,h,p,d);box.appendChild(article);if(post.status==="published"&&!own){await loadMedia(post.id,article);await loadPostInteractions(post,article,user);}else{await loadMedia(post.id,article);}});
+  posts.forEach(async post=>{const article=document.createElement("article");article.className="post";const tag=document.createElement("span");tag.className="tag";tag.textContent=own?({pending:"Awaiting review",published:"Published",rejected:"Not approved",unpublished:"Unpublished",deleted:"In deleted archive"})[post.status]||post.status:post.category;const h=document.createElement("h3");h.textContent=post.title;const p=document.createElement("p");p.className="muted";p.textContent=post.content;const d=document.createElement("p");d.className="muted";d.textContent=new Date(post.created_at).toLocaleDateString();article.append(tag,h,p,d);box.appendChild(article);if(own&&user&&post.status!=="deleted"){const controls=document.createElement("div");controls.className="post-actions";if(post.status==="published"){const edit=document.createElement("button");edit.type="button";edit.textContent="Edit Contribution";edit.onclick=()=>openPostEditor(post,user,article);controls.append(edit);}const remove=document.createElement("button");remove.type="button";remove.textContent="Delete Contribution";remove.onclick=()=>archiveOwnPost(post,user,remove);controls.append(remove);article.append(controls);}if(post.status==="published"&&!own){await loadMedia(post.id,article);await loadPostInteractions(post,article,user);}else{await loadMedia(post.id,article);}});
+ }
+
+ async function archiveOwnPost(post,user,button){
+  if(!window.confirm("Move this contribution to your deleted archive? It will disappear from the public feed and can be restored by an administrator."))return;
+  button.disabled=true;
+  const {error}=await supabase.from("kindo_posts").update({status:"deleted",updated_at:new Date().toISOString()}).eq("id",post.id).eq("author_id",user.id).neq("status","deleted");
+  if(error){show("kindo-post-message","Could not delete contribution: "+error.message,true);button.disabled=false;return;}
+  show("kindo-post-message","Your contribution has been moved to the deleted archive.");
+  await loadCommunityPosts(user);
+ }
+ async function openPostEditor(post,user,article){
+  if(article.querySelector(".kindo-edit-panel"))return;
+  const panel=document.createElement("div");panel.className="kindo-edit-panel panel";panel.style.marginTop="12px";
+  const heading=document.createElement("h3");heading.textContent="Edit Contribution";panel.append(heading);
+  const {data:existing,error:mediaError}=await supabase.from("kindo_post_media").select("id,original_name,media_type").eq("post_id",post.id).order("created_at");
+  if(mediaError){show("kindo-post-message","Could not load current media: "+mediaError.message,true);return;}
+  const {data:pending,error:pendingError}=await supabase.from("kindo_post_edits").select("id").eq("post_id",post.id).eq("status","pending").maybeSingle();
+  if(pendingError){show("kindo-post-message","Could not check pending edits: "+pendingError.message,true);return;}
+  if(pending){show("kindo-post-message","This contribution already has an edit awaiting administrator review.",true);return;}
+  const form=document.createElement("form");
+  const categoryLabel=document.createElement("label");categoryLabel.textContent="Content type";
+  const category=document.createElement("select");["Community Story","Community Activity","Idea","Help Request"].forEach(v=>{const o=document.createElement("option");o.textContent=v;o.value=v;category.append(o);});category.value=post.category;categoryLabel.append(category);
+  const titleLabel=document.createElement("label");titleLabel.textContent="Title";
+  const title=document.createElement("input");title.required=true;title.minLength=5;title.maxLength=140;title.value=post.title;titleLabel.append(title);
+  const contentLabel=document.createElement("label");contentLabel.textContent="Description";
+  const content=document.createElement("textarea");content.required=true;content.minLength=20;content.maxLength=10000;content.rows=6;content.value=post.content;contentLabel.append(content);
+  const current=document.createElement("p");current.className="muted";current.textContent="Current media: "+(existing?.length?existing.map(x=>x.original_name).join(", "):"No attached media");
+  const replaceLabel=document.createElement("label");const replace=document.createElement("input");replace.type="checkbox";replace.style.display="inline-block";replace.style.width="auto";replaceLabel.append(replace,document.createTextNode(" Replace all current photos/videos (select files to add new media, or leave empty to remove all)"));
+  const filesLabel=document.createElement("label");filesLabel.textContent="New photos and videos (up to 10 files, 50 MB each)";
+  const files=document.createElement("input");files.type="file";files.multiple=true;files.accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime";
+  const note=document.createElement("p");note.className="muted";note.textContent="Your changes will be sent to an administrator. The published version stays visible until approval.";
+  const actions=document.createElement("div");actions.className="post-actions";
+  const save=document.createElement("button");save.type="submit";save.textContent="Submit Changes for Review";
+  const cancel=document.createElement("button");cancel.type="button";cancel.textContent="Cancel";cancel.onclick=()=>panel.remove();
+  actions.append(save,cancel);form.append(categoryLabel,titleLabel,contentLabel,current,replaceLabel,filesLabel,files,note,actions);panel.append(form);article.append(panel);
+  form.onsubmit=async e=>{
+   e.preventDefault();const chosen=Array.from(files.files||[]);const allowed=["image/jpeg","image/png","image/webp","image/gif","video/mp4","video/webm","video/quicktime"];
+   if(chosen.length>10||chosen.some(f=>!allowed.includes(f.type)||f.size>50*1024*1024)){show("kindo-post-message","Choose up to 10 supported files, each no larger than 50 MB.",true);return;}
+   if(chosen.length&&!replace.checked){show("kindo-post-message","Select the replace option before uploading replacement media.",true);return;}
+   save.disabled=true;cancel.disabled=true;
+   const {data:edit,error}=await supabase.from("kindo_post_edits").insert({post_id:post.id,author_id:user.id,title:title.value.trim(),category:category.value,content:content.value.trim(),status:"pending",replace_media:replace.checked}).select("id").single();
+   if(error){show("kindo-post-message","Could not submit edit: "+error.message,true);save.disabled=false;cancel.disabled=false;return;}
+   let failed=null;
+   for(const file of chosen){
+    const kind=file.type.startsWith("video/")?"video":"image";const safe=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");const path=user.id+"/"+post.id+"/edits/"+edit.id+"/"+crypto.randomUUID()+"-"+safe;
+    const uploaded=await supabase.storage.from("kindo-media").upload(path,file,{contentType:file.type,upsert:false});
+    if(uploaded.error){failed=uploaded.error.message;break;}
+    const saved=await supabase.from("kindo_post_edit_media").insert({edit_id:edit.id,author_id:user.id,storage_path:path,media_type:kind,original_name:file.name,size_bytes:file.size});
+    if(saved.error){failed=saved.error.message;break;}
+   }
+   if(failed){show("kindo-post-message","Edit request was created but media upload failed: "+failed+". Please contact the administrator before submitting another edit.",true);save.disabled=false;return;}
+   show("kindo-post-message","Your changes have been submitted for administrator review. The published version remains visible.");
+   panel.remove();await loadCommunityPosts(user);
+  };
  }
  async function loadCommunityPosts(user){
   const pub=await supabase.from("kindo_posts").select("id,title,category,content,created_at,status").eq("status","published").order("published_at",{ascending:false}).limit(30);
