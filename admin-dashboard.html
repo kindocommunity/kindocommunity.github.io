@@ -128,15 +128,20 @@
    if(row.admin_note){const note=document.createElement("p");note.className="meta";note.textContent="Moderator note: "+row.admin_note;article.append(note);}
    const actions=document.createElement("div");actions.className="actions";
    if(row.status==="open"){
-    for(const [label,status,cls] of [["Mark Reviewed","reviewed","btn"],["Dismiss Report","dismissed","btn secondary"]]){
-     const b=document.createElement("button");b.className=cls;b.textContent=label;b.onclick=async()=>{
-      b.disabled=true;
-      const {error}=await supabase.from("kindo_comment_reports").update({status,reviewed_at:new Date().toISOString(),reviewed_by:(await supabase.auth.getUser()).data.user?.id||null}).eq("id",row.id).eq("status","open");
-      if(error){say("Report update failed: "+error.message,true);b.disabled=false;}else{say("Report review saved.");await loadCommentReports();}
-     };actions.append(b);
-    }
+    const b=document.createElement("button");b.className="btn";b.textContent="Mark Reviewed";b.onclick=async()=>{
+     b.disabled=true;
+     const {error}=await supabase.from("kindo_comment_reports").update({status:"reviewed",reviewed_at:new Date().toISOString(),reviewed_by:(await supabase.auth.getUser()).data.user?.id||null}).eq("id",row.id).eq("status","open");
+     if(error){say("Report update failed: "+error.message,true);b.disabled=false;}else{say("Report review saved.");await loadCommentReports();}
+    };actions.append(b);
    }else{
     const state=document.createElement("span");state.className="meta";state.textContent="Reviewed: "+date(row.reviewed_at);actions.append(state);
+   }
+   if(row.status!=="dismissed"){
+    const dismiss=document.createElement("button");dismiss.className="btn secondary";dismiss.textContent="Dismiss Report";dismiss.onclick=async()=>{
+     dismiss.disabled=true;
+     const {error}=await supabase.from("kindo_comment_reports").update({status:"dismissed",reviewed_at:new Date().toISOString(),reviewed_by:(await supabase.auth.getUser()).data.user?.id||null}).eq("id",row.id).eq("status",row.status);
+     if(error){say("Report update failed: "+error.message,true);dismiss.disabled=false;}else{say("Report dismissed.");await loadCommentReports();}
+    };actions.append(dismiss);
    }
    article.append(actions);box.append(article);
   }
