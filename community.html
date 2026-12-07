@@ -95,7 +95,7 @@ footer .page-shell{display:flex;justify-content:space-between;gap:12px;flex-wrap
       <label for="kindo-post-category">Content type</label><select id="kindo-post-category" required><option>Community Story</option><option>Community Activity</option><option>Idea</option><option>Help Request</option></select>
       <label for="kindo-post-title">Title</label><input id="kindo-post-title" required minlength="5" maxlength="140" placeholder="Give your contribution a clear title">
       <label for="kindo-post-content">Description</label><textarea id="kindo-post-content" required minlength="20" maxlength="10000" rows="6" placeholder="Explain what happened, what was learned and what impact it had."></textarea>
-      <label for="kindo-post-media">Photos and videos (up to 5 files, 50 MB each)</label><input id="kindo-post-media" type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime" multiple><p class="muted">Images: JPG, PNG, WebP, GIF. Videos: MP4, WebM, MOV.</p>
+      <label for="kindo-post-media">Photos and videos (up to 10 files, 50 MB each)</label><input id="kindo-post-media" type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime" multiple><p class="muted">Images: JPG, PNG, WebP, GIF. Videos: MP4, WebM, MOV.</p>
       <button class="btn" type="submit">Submit for Review</button>
       <p id="kindo-post-message" class="muted" aria-live="polite"></p>
      </form>
@@ -246,7 +246,7 @@ footer .page-shell{display:flex;justify-content:space-between;gap:12px;flex-wrap
  const postForm=$("kindo-post-form");
  if(postForm)postForm.addEventListener("submit",async e=>{
   e.preventDefault();const {data:{user}}=await supabase.auth.getUser();if(!user){show("kindo-post-message","Please sign in before submitting.",true);return;}
-  const files=Array.from($("kindo-post-media").files||[]);const allowed=["image/jpeg","image/png","image/webp","image/gif","video/mp4","video/webm","video/quicktime"];if(files.length>5||files.some(file=>!allowed.includes(file.type)||file.size>50*1024*1024)){show("kindo-post-message","Choose up to five supported image or video files, each no larger than 50 MB.",true);return;}
+  const files=Array.from($("kindo-post-media").files||[]);const allowed=["image/jpeg","image/png","image/webp","image/gif","video/mp4","video/webm","video/quicktime"];if(files.length>10||files.some(file=>!allowed.includes(file.type)||file.size>50*1024*1024)){show("kindo-post-message","Choose up to ten supported image or video files, each no larger than 50 MB.",true);return;}
   busy(postForm,true);
   const {data:created,error}=await supabase.from("kindo_posts").insert({author_id:user.id,category:$("kindo-post-category").value,title:$("kindo-post-title").value.trim(),content:$("kindo-post-content").value.trim(),status:"pending"}).select("id").single();
   if(!error){
