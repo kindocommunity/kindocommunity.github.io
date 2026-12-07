@@ -29,8 +29,9 @@
 <section class="panel"><div class="heading"><h2>Rejected Contributions</h2></div><div id="rejected-list" class="muted">Loading…</div></section>
 <section class="panel"><div class="heading"><h2>Unpublished Contributions</h2></div><p class="muted">These contributions are hidden from the public feed but retained. You can publish them again or move them to the deleted archive.</p><div id="unpublished-list" class="muted">Loading…</div></section>
 <section class="panel"><div class="heading"><h2>Deleted Contributions</h2></div><p class="muted">These contributions are kept in a private archive. Restore them to the unpublished section when needed.</p><div id="deleted-list" class="muted">Loading…</div></section>
+<section class="panel"><div class="heading"><h2>Comment Reports</h2><button class="btn secondary" id="refresh-reports" type="button">Refresh Reports</button></div><p class="muted">Review member reports about comments and replies. Reports are private and visible only to administrators.</p><div id="comment-reports" class="muted">Loading…</div></section>
 <section class="panel"><div class="heading"><h2>Pending Comment Reviews</h2><button class="btn secondary" id="refresh-comments" type="button">Refresh Comments</button></div><p class="muted">Member comments and replies stay private until approved. Review them here before they appear under public contributions.</p><div id="pending-comments" class="muted">Loading…</div></section>
-<section class="panel"><h2 style="margin:0;color:var(--navy);font-size:18px">Administration boundaries</h2><p class="muted">Normal deletion moves a contribution to the Deleted Contributions archive; it is not physically erased. Archived contributions can be restored. Physical deletion is disabled from this dashboard. Member account listing, suspension, reports and audit history require additional protected database functions.</p><p id="admin-message" class="muted" aria-live="polite"></p></section>
+<section class="panel"><h2 style="margin:0;color:var(--navy);font-size:18px">Administration boundaries</h2><p class="muted">Normal deletion moves a contribution to the Deleted Contributions archive; it is not physically erased. Archived contributions can be restored. Physical deletion is disabled from this dashboard. Member account listing, suspension and audit history require additional protected database functions.</p><p id="admin-message" class="muted" aria-live="polite"></p></section>
 </div>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -111,6 +112,35 @@
    article.append(actions);box.append(article);
   }
  }
+ async function loadCommentReports(){
+  const box=$("comment-reports");box.textContent="Loading…";
+  const {data:rows,error}=await supabase.from("kindo_comment_reports").select("id,comment_id,post_id,comment_author_id,reporter_id,comment_snapshot,reason,details,status,created_at,reviewed_at,admin_note").order("created_at",{ascending:false}).limit(200);
+  if(error){box.textContent="Could not load reports: "+error.message;return;}
+  box.replaceChildren();
+  if(!rows?.length){const p=document.createElement("p");p.className="empty";p.textContent="No comment reports.";box.append(p);return;}
+  for(const row of rows){
+   const article=document.createElement("article");article.className="post";
+   const title=document.createElement("h3");title.textContent=row.reason+" · "+row.status;
+   const body=document.createElement("p");body.textContent=row.comment_snapshot;
+   const meta=document.createElement("p");meta.className="meta";meta.textContent="Reported: "+date(row.created_at)+" · Reporter: "+row.reporter_id+" · Comment author: "+row.comment_author_id;
+   article.append(title,body,meta);
+   if(row.details){const details=document.createElement("p");details.textContent="Details: "+row.details;article.append(details);}
+   if(row.admin_note){const note=document.createElement("p");note.className="meta";note.textContent="Moderator note: "+row.admin_note;article.append(note);}
+   const actions=document.createElement("div");actions.className="actions";
+   if(row.status==="open"){
+    for(const [label,status,cls] of [["Mark Reviewed","reviewed","btn"],["Dismiss Report","dismissed","btn secondary"]]){
+     const b=document.createElement("button");b.className=cls;b.textContent=label;b.onclick=async()=>{
+      b.disabled=true;
+      const {error}=await supabase.from("kindo_comment_reports").update({status,reviewed_at:new Date().toISOString(),reviewed_by:(await supabase.auth.getUser()).data.user?.id||null}).eq("id",row.id).eq("status","open");
+      if(error){say("Report update failed: "+error.message,true);b.disabled=false;}else{say("Report review saved.");await loadCommentReports();}
+     };actions.append(b);
+    }
+   }else{
+    const state=document.createElement("span");state.className="meta";state.textContent="Reviewed: "+date(row.reviewed_at);actions.append(state);
+   }
+   article.append(actions);box.append(article);
+  }
+ }
  async function start(){
   const {data:{session}}=await supabase.auth.getSession();
   if(!session){$("access-state").innerHTML='<p>You are not signed in.</p><p class="muted">Sign in through the KINDO Community page, then return here.</p><a class="btn" href="community.html?next=admin-dashboard.html#login">Go to Member Login</a>';return;}
@@ -119,9 +149,11 @@
   $("access-state").hidden=true;$("admin-app").hidden=false;$("signout").hidden=false;
   await loadData();
   await loadPendingComments();
+  await loadCommentReports();
  }
  $("refresh").addEventListener("click",loadData);
  $("refresh-comments").addEventListener("click",loadPendingComments);
+ $("refresh-reports").addEventListener("click",loadCommentReports);
  $("signout").addEventListener("click",async()=>{const {error}=await supabase.auth.signOut();if(error)say(error.message,true);else location.href="community.html";});
  supabase.auth.onAuthStateChange(()=>{start();});
  start();
