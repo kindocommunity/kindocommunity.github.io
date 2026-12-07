@@ -1227,14 +1227,16 @@ footer p + p { margin-top: 6px; }
       const large = document.createElement("img");
       viewer.append(close, large);
       document.body.appendChild(viewer);
-      close.addEventListener("click", () => { viewer.hidden = true; });
-      viewer.addEventListener("click", event => { if (event.target === viewer) viewer.hidden = true; });
+      close.addEventListener("click", () => { viewer.hidden = true; document.body.style.overflow = viewer.dataset.previousBodyOverflow || ""; });
+      viewer.addEventListener("click", event => { if (event.target === viewer) { viewer.hidden = true; document.body.style.overflow = viewer.dataset.previousBodyOverflow || ""; } });
       large.addEventListener("click", event => event.stopPropagation());
-      document.addEventListener("keydown", event => { if (event.key === "Escape" && !viewer.hidden) viewer.hidden = true; });
+      document.addEventListener("keydown", event => { if (event.key === "Escape" && !viewer.hidden) { viewer.hidden = true; document.body.style.overflow = viewer.dataset.previousBodyOverflow || ""; } });
     }
     const large = viewer.querySelector("img");
     large.src = src;
     large.alt = alt || "Expanded community contribution image";
+    viewer.dataset.previousBodyOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
     viewer.hidden = false;
   }
 
