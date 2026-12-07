@@ -189,6 +189,30 @@ footer .page-shell{display:flex;justify-content:space-between;gap:12px;flex-wrap
   const like=document.createElement("button");like.textContent="♥ Like ("+(commentLikes||0)+")";like.disabled=!user;
   if(user)like.onclick=async()=>{like.disabled=true;const {data:existing}=await supabase.from("kindo_comment_likes").select("id").eq("comment_id",comment.id).eq("user_id",user.id).maybeSingle();const result=existing?await supabase.from("kindo_comment_likes").delete().eq("id",existing.id):await supabase.from("kindo_comment_likes").insert({comment_id:comment.id,user_id:user.id});if(result.error)show("kindo-login-message","Could not update comment like: "+result.error.message,true);await loadComments(post,section,user);};
   item.append(like);
+  if(user&&comment.author_id!==user.id){
+   const report=document.createElement("button");report.textContent="Report";report.title="Report this comment to KINDO moderators";
+   report.onclick=()=>{
+    if(item.querySelector(".report-comment-form"))return;
+    const form=document.createElement("form");form.className="comment-form report-comment-form";form.style.flexDirection="column";
+    const reason=document.createElement("select");reason.required=true;
+    for(const value of ["Spam","Harassment or bullying","Personal information","Harmful content","Other"]){const option=document.createElement("option");option.value=value;option.textContent=value;reason.append(option);}
+    const details=document.createElement("textarea");details.rows=2;details.maxLength=500;details.placeholder="Optional details (up to 500 characters)";
+    const send=document.createElement("button");send.textContent="Submit Report";
+    const cancel=document.createElement("button");cancel.type="button";cancel.textContent="Cancel";cancel.onclick=()=>form.remove();
+    form.append(reason,details,send,cancel);
+    form.onsubmit=async e=>{
+     e.preventDefault();send.disabled=true;
+     const {error}=await supabase.from("kindo_comment_reports").insert({comment_id:comment.id,post_id:post.id,comment_author_id:comment.author_id,reporter_id:user.id,comment_snapshot:comment.content,reason:reason.value,details:details.value.trim()||null,status:"open"});
+     if(error){
+      send.disabled=false;
+      if(error.code==="23505"){form.replaceWith(document.createTextNode(" You have already reported this comment."));}
+      else{show("kindo-login-message","Could not submit report: "+error.message,true);}
+     }else{form.replaceWith(document.createTextNode(" Report submitted for moderator review."));}
+    };
+    item.append(form);
+   };
+   item.append(report);
+  }
   if(user&&comment.author_id===user.id){
    const edit=document.createElement("button");edit.textContent="Edit";edit.onclick=()=>{if(item.querySelector(".edit-comment"))return;const form=document.createElement("form");form.className="comment-form edit-comment";const input=document.createElement("input");input.required=true;input.maxLength=2000;input.value=comment.content;const save=document.createElement("button");save.textContent="Save";form.append(input,save);form.onsubmit=async e=>{e.preventDefault();save.disabled=true;const {error}=await supabase.rpc("edit_own_kindo_comment",{p_comment_id:comment.id,p_content:input.value.trim()});if(error){save.disabled=false;show("kindo-login-message","Could not edit comment: "+error.message,true);}else await loadComments(post,section,user);};item.append(form);};item.append(edit);
    const del=document.createElement("button");del.textContent="Delete";del.onclick=async()=>{if(!confirm("Delete this comment?"))return;del.disabled=true;const {error}=await supabase.rpc("delete_own_kindo_comment",{p_comment_id:comment.id});if(error){del.disabled=false;show("kindo-login-message","Could not delete comment: "+error.message,true);}else await loadComments(post,section,user);};item.append(del);
