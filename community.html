@@ -151,12 +151,12 @@ footer .page-shell{display:flex;justify-content:space-between;gap:12px;flex-wrap
    const close=document.createElement("button");close.type="button";close.className="image-lightbox-close";close.textContent="×";close.setAttribute("aria-label","Close image");
    const image=document.createElement("img");image.id="kindo-lightbox-image";
    viewer.append(close,image);document.body.append(viewer);
-   close.addEventListener("click",()=>{viewer.hidden=true;});
-   viewer.addEventListener("click",event=>{if(event.target===viewer)viewer.hidden=true;});
+   close.addEventListener("click",()=>{viewer.hidden=true;document.body.style.overflow=viewer.dataset.previousBodyOverflow||"";});
+   viewer.addEventListener("click",event=>{if(event.target===viewer){viewer.hidden=true;document.body.style.overflow=viewer.dataset.previousBodyOverflow||"";}});
    image.addEventListener("click",event=>event.stopPropagation());
-   document.addEventListener("keydown",event=>{if(event.key==="Escape"&&!viewer.hidden)viewer.hidden=true;});
+   document.addEventListener("keydown",event=>{if(event.key==="Escape"&&!viewer.hidden){viewer.hidden=true;document.body.style.overflow=viewer.dataset.previousBodyOverflow||"";}});
   }
-  const image=viewer.querySelector("img");image.src=src;image.alt=alt||"Expanded community contribution image";viewer.hidden=false;
+  const image=viewer.querySelector("img");image.src=src;image.alt=alt||"Expanded community contribution image";viewer.dataset.previousBodyOverflow=document.body.style.overflow;document.body.style.overflow="hidden";viewer.hidden=false;
  }
  async function loadMedia(postId,article){
   const {data:items,error}=await supabase.from("kindo_post_media").select("storage_path,media_type").eq("post_id",postId).order("created_at");
