@@ -30,6 +30,7 @@
 <section class="panel"><div class="heading"><h2>Unpublished Contributions</h2></div><p class="muted">These contributions are hidden from the public feed but retained. You can publish them again or move them to the deleted archive.</p><div id="unpublished-list" class="muted">Loading…</div></section>
 <section class="panel"><div class="heading"><h2>Deleted Contributions</h2></div><p class="muted">These contributions are kept in a private archive. Restore them to the unpublished section when needed.</p><div id="deleted-list" class="muted">Loading…</div></section>
 <section class="panel"><div class="heading"><h2>Comment Reports</h2><button class="btn secondary" id="refresh-reports" type="button">Refresh Reports</button></div><p class="muted">Review member reports about comments and replies. Reports are private and visible only to administrators.</p><div id="comment-reports" class="muted">Loading…</div></section>
+<section class="panel"><div class="heading"><h2>Pending Edit Reviews</h2><button class="btn secondary" id="refresh-edits" type="button">Refresh Edits</button></div><p class="muted">Review member changes before replacing published contributions. The current public version remains visible until approval.</p><div id="pending-edits" class="muted">Loading…</div></section>
 <section class="panel"><div class="heading"><h2>Pending Comment Reviews</h2><button class="btn secondary" id="refresh-comments" type="button">Refresh Comments</button></div><p class="muted">Member comments and replies stay private until approved. Review them here before they appear under public contributions.</p><div id="pending-comments" class="muted">Loading…</div></section>
 <section class="panel"><h2 style="margin:0;color:var(--navy);font-size:18px">Administration boundaries</h2><p class="muted">Normal deletion moves a contribution to the Deleted Contributions archive; it is not physically erased. Archived contributions can be restored. Physical deletion is disabled from this dashboard. Member account listing, suspension and audit history require additional protected database functions.</p><p id="admin-message" class="muted" aria-live="polite"></p></section>
 </div>
@@ -101,6 +102,53 @@
   $("refresh").disabled=false;
  }
 
+
+ async function loadPendingEdits(){
+  const box=$("pending-edits");box.textContent="Loading…";
+  const {data:rows,error}=await supabase.from("kindo_post_edits").select("id,post_id,author_id,title,category,content,created_at,replace_media").eq("status","pending").order("created_at").limit(100);
+  if(error){box.textContent="Could not load edit requests: "+error.message;return;}
+  box.replaceChildren();if(!rows?.length){const p=document.createElement("p");p.className="empty";p.textContent="No contribution edits awaiting review.";box.append(p);return;}
+  for(const row of rows){
+   const article=document.createElement("article");article.className="post";
+   const h=document.createElement("h3");h.textContent=row.title;
+   const cat=document.createElement("span");cat.className="tag";cat.textContent=row.category;
+   const body=document.createElement("p");body.textContent=row.content;
+   const meta=document.createElement("p");meta.className="meta";meta.textContent="Submitted: "+date(row.created_at)+" · Member ID: "+row.author_id+" · Post ID: "+row.post_id;
+   article.append(cat,h,body,meta);
+   const media=await supabase.from("kindo_post_edit_media").select("storage_path,media_type,original_name").eq("edit_id",row.id).order("created_at");
+   if(media.error){const err=document.createElement("p");err.className="error";err.textContent="Could not load proposed media: "+media.error.message;article.append(err);}
+   else{
+    const info=document.createElement("p");info.className="meta";info.textContent=row.replace_media?"This edit replaces the existing media.":"Existing media will be kept.";article.append(info);
+    const wrap=document.createElement("div");wrap.className="actions";
+    for(const item of media.data||[]){
+     const signed=await supabase.storage.from("kindo-media").createSignedUrl(item.storage_path,3600);
+     if(!signed.data?.signedUrl)continue;
+     if(item.media_type==="video"){const v=document.createElement("video");v.src=signed.data.signedUrl;v.controls=true;v.preload="metadata";v.style.maxWidth="220px";wrap.append(v);}
+     else{const img=document.createElement("img");img.src=signed.data.signedUrl;img.alt=item.original_name;img.style.maxWidth="180px";img.style.maxHeight="140px";img.style.objectFit="contain";wrap.append(img);}
+    }
+    if(wrap.childNodes.length)article.append(wrap);
+   }
+   const actions=document.createElement("div");actions.className="actions";
+   const approve=document.createElement("button");approve.className="btn";approve.textContent="Approve Changes";approve.onclick=async()=>{
+    approve.disabled=true;reject.disabled=true;
+    const {data:result,error}=await supabase.rpc("approve_kindo_post_edit",{p_edit_id:row.id});
+    if(error){say("Could not approve edit: "+error.message,true);approve.disabled=false;reject.disabled=false;return;}
+    const paths=result?.old_media_paths||[];
+    if(paths.length){const removed=await supabase.storage.from("kindo-media").remove(paths);if(removed.error)say("Edit approved, but old media files could not be removed: "+removed.error.message,true);}
+    say("Contribution changes approved and published.");await loadPendingEdits();await loadData();
+   };
+   const reject=document.createElement("button");reject.className="btn danger";reject.textContent="Reject Changes";reject.onclick=async()=>{
+    if(!window.confirm("Reject this proposed edit? The existing published contribution will remain unchanged."))return;
+    approve.disabled=true;reject.disabled=true;
+    const {error}=await supabase.from("kindo_post_edits").update({status:"rejected",reviewed_at:new Date().toISOString(),reviewed_by:(await supabase.auth.getUser()).data.user?.id||null}).eq("id",row.id).eq("status","pending");
+    if(error){say("Could not reject edit: "+error.message,true);approve.disabled=false;reject.disabled=false;return;}
+    const staged=await supabase.from("kindo_post_edit_media").select("storage_path").eq("edit_id",row.id);
+    if(staged.data?.length){const paths=staged.data.map(x=>x.storage_path);await supabase.storage.from("kindo-media").remove(paths);await supabase.from("kindo_post_edit_media").delete().eq("edit_id",row.id);}
+    say("Edit request rejected. The published contribution remains unchanged.");await loadPendingEdits();
+   };
+   actions.append(approve,reject);article.append(actions);box.append(article);
+  }
+ }
  async function loadPendingComments(){
   const box=$("pending-comments");box.textContent="Loading…";
   const {data:rows,error}=await supabase.from("kindo_comments").select("id,post_id,author_id,parent_id,content,created_at,status").eq("status","pending").order("created_at").limit(200);
@@ -155,9 +203,11 @@
   await loadData();
   await loadPendingComments();
   await loadCommentReports();
+  await loadPendingEdits();
  }
  $("refresh").addEventListener("click",loadData);
  $("refresh-comments").addEventListener("click",loadPendingComments);
+ $("refresh-edits").addEventListener("click",loadPendingEdits);
  $("refresh-reports").addEventListener("click",loadCommentReports);
  $("signout").addEventListener("click",async()=>{const {error}=await supabase.auth.signOut();if(error)say(error.message,true);else location.href="community.html";});
  supabase.auth.onAuthStateChange(()=>{start();});
