@@ -233,12 +233,14 @@
   rows.forEach(row=>{const item=document.createElement("article");item.className="post";const h=document.createElement("h3");h.textContent=row.title;const p=document.createElement("p");p.textContent=row.description;const meta=document.createElement("p");meta.className="meta";meta.textContent=row.category+" · "+date(row.created_at)+" · Member ID: "+row.user_id;item.append(h,p,meta);const actions=document.createElement("div");actions.className="actions";for(const [label,status,cls] of [["Approve","approved","btn"],["Reject","rejected","btn danger"]]){const b=document.createElement("button");b.className=cls;b.textContent=label;b.onclick=async()=>{b.disabled=true;const {error}=await supabase.from("kindo_kindness_activities").update({status,reviewed_at:new Date().toISOString(),reviewed_by:(await supabase.auth.getUser()).data.user?.id||null}).eq("id",row.id).eq("status","pending");if(error){say("Activity review failed: "+error.message,true);b.disabled=false;}else{say("Activity review saved.");await loadPendingActivities();}};actions.append(b);}item.append(actions);box.append(item);});
  }
  async function awardAchievement(){
-  const b=$("award-achievement");b.disabled=true;const username=$("achievement-member").value.trim();const title=$("achievement-title").value.trim();const description=$("achievement-description").value.trim();
-  const {data:member,error:lookupError}=await supabase.from("kindo_member_profiles").select("user_id").eq("username",username).maybeSingle();
-  if(lookupError||!member){$("achievement-message").textContent="Member not found or unavailable.";b.disabled=false;return;}
-  const {data:{user}}=await supabase.auth.getUser();
-  const {error}=await supabase.from("kindo_member_achievements").insert({user_id:member.user_id,title,description,awarded_by:user.id});
-  $("achievement-message").textContent=error?"Could not award achievement: "+error.message:"Achievement awarded.";b.disabled=false;if(!error){$("achievement-title").value="";$("achievement-description").value="";}
+  const b=$("award-achievement");b.disabled=true;
+  const username=$("achievement-member").value.trim();
+  const title=$("achievement-title").value.trim();
+  const description=$("achievement-description").value.trim();
+  const {error}=await supabase.rpc("admin_award_kindo_achievement",{p_username:username,p_title:title,p_description:description});
+  $("achievement-message").textContent=error?"Could not award achievement: "+error.message:"Achievement awarded.";
+  b.disabled=false;
+  if(!error){$("achievement-title").value="";$("achievement-description").value="";}
  }
  let pendingMfaFactorId=null;
  const mfaSay=(message,bad=false)=>{const el=$("mfa-message");el.textContent=message;el.className=bad?"muted error":"muted";};
