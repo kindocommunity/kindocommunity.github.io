@@ -87,7 +87,7 @@ footer .page-shell{display:flex;justify-content:space-between;gap:12px;flex-wrap
  </section>
  <section class="panel member-search" id="member-search">
   <div class="panel-heading"><h2>Find a KINDO Member</h2><span class="pill">Community Directory</span></div>
-  <p class="section-copy">Search by member name or username and visit their public KINDO profile.</p>
+  <p class="section-copy">Anyone can search public member profiles here, including visitors who are not signed in. Search by name or @username.</p>
   <form id="member-search-form"><div class="member-search-row"><input id="member-search-input" minlength="2" maxlength="60" autocomplete="off" placeholder="Search a name or @username…" aria-label="Search members"><button class="btn btn-gold" type="submit">Search</button></div></form>
   <div id="member-search-results" class="member-search-results" aria-live="polite"><p class="muted">Enter at least two characters to find members.</p></div>
  </section>
@@ -161,7 +161,7 @@ footer .page-shell{display:flex;justify-content:space-between;gap:12px;flex-wrap
   box.replaceChildren();if(query.length<2){const p=document.createElement("p");p.className="muted";p.textContent="Please enter at least two characters.";box.append(p);return;}
   const button=memberSearchForm.querySelector("button");button.disabled=true;const {data,error}=await supabase.rpc("search_kindo_members",{p_query:query});button.disabled=false;
   if(error){const p=document.createElement("p");p.className="muted";p.textContent="Member search is temporarily unavailable. Please try again.";box.append(p);return;}
-  if(!data?.length){const p=document.createElement("p");p.className="muted";p.textContent="No visible members matched your search.";box.append(p);return;}
+  if(!data?.length){const p=document.createElement("p");p.className="muted";p.textContent="No public member profiles matched your search. Members with private profiles will not appear here.";box.append(p);return;}
   data.forEach(member=>{const a=document.createElement("a");a.className="member-result";a.href="profile.html?u="+encodeURIComponent(member.username);const avatar=document.createElement("span");avatar.className="member-result-avatar";avatar.textContent=(member.display_name||"K").trim().charAt(0).toUpperCase();const details=document.createElement("span");const name=document.createElement("strong");name.textContent=member.display_name||"KINDO Member";const handle=document.createElement("small");handle.textContent="@"+member.username;details.append(name,handle);a.append(avatar,details);box.append(a);});
  });
 
