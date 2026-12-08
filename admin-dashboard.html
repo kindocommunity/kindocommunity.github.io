@@ -49,6 +49,8 @@
 <section class="panel"><div class="heading"><h2>Comment Reports</h2><button class="btn secondary" id="refresh-reports" type="button">Refresh Reports</button></div><p class="muted">Review member reports about comments and replies. Reports are private and visible only to administrators.</p><div id="comment-reports" class="muted">Loading…</div></section>
 <section class="panel"><div class="heading"><h2>Pending Edit Reviews</h2><button class="btn secondary" id="refresh-edits" type="button">Refresh Edits</button></div><p class="muted">Review member changes before replacing published contributions. The current public version remains visible until approval.</p><div id="pending-edits" class="muted">Loading…</div></section>
 <section class="panel"><div class="heading"><h2>Pending Comment Reviews</h2><button class="btn secondary" id="refresh-comments" type="button">Refresh Comments</button></div><p class="muted">Member comments and replies stay private until approved. Review them here before they appear under public contributions.</p><div id="pending-comments" class="muted">Loading…</div></section>
+<section class="panel"><div class="heading"><h2>Kindness Activity Reviews</h2><button class="btn secondary" id="refresh-activities" type="button">Refresh Activities</button></div><p class="muted">Only approved activities appear on member profiles. Verify the action before approval.</p><div id="pending-activities" class="muted">Loading…</div></section>
+<section class="panel"><div class="heading"><h2>Award a Member Achievement</h2></div><p class="muted">Achievements are awarded only by administrators for verified positive impact.</p><label for="achievement-member">Member username</label><input id="achievement-member" maxlength="24" placeholder="username"><label for="achievement-title">Achievement title</label><input id="achievement-title" maxlength="100" placeholder="e.g. Community Support"><label for="achievement-description">Reason / description</label><input id="achievement-description" maxlength="500" placeholder="Describe the verified contribution"><button class="btn" id="award-achievement" type="button">Award Achievement</button><p id="achievement-message" class="muted" aria-live="polite"></p></section>
 <section class="panel"><h2 style="margin:0;color:var(--navy);font-size:18px">Administration boundaries</h2><p class="muted">Normal deletion moves a contribution to the Deleted Contributions archive; it is not physically erased. Archived contributions can be restored. Physical deletion is disabled from this dashboard. Member account listing, suspension and audit history require additional protected database functions.</p><p id="admin-message" class="muted" aria-live="polite"></p></section>
 </div>
 </main>
@@ -222,6 +224,22 @@
   }
  }
 
+
+ async function loadPendingActivities(){
+  const box=$("pending-activities");box.textContent="Loading…";
+  const {data:rows,error}=await supabase.from("kindo_kindness_activities").select("id,user_id,title,description,category,created_at").eq("status","pending").order("created_at").limit(100);
+  if(error){box.textContent="Could not load activities: "+error.message;return;}
+  box.replaceChildren();if(!rows?.length){box.textContent="No kindness activities awaiting review.";return;}
+  rows.forEach(row=>{const item=document.createElement("article");item.className="post";const h=document.createElement("h3");h.textContent=row.title;const p=document.createElement("p");p.textContent=row.description;const meta=document.createElement("p");meta.className="meta";meta.textContent=row.category+" · "+date(row.created_at)+" · Member ID: "+row.user_id;item.append(h,p,meta);const actions=document.createElement("div");actions.className="actions";for(const [label,status,cls] of [["Approve","approved","btn"],["Reject","rejected","btn danger"]]){const b=document.createElement("button");b.className=cls;b.textContent=label;b.onclick=async()=>{b.disabled=true;const {error}=await supabase.from("kindo_kindness_activities").update({status,reviewed_at:new Date().toISOString(),reviewed_by:(await supabase.auth.getUser()).data.user?.id||null}).eq("id",row.id).eq("status","pending");if(error){say("Activity review failed: "+error.message,true);b.disabled=false;}else{say("Activity review saved.");await loadPendingActivities();}};actions.append(b);}item.append(actions);box.append(item);});
+ }
+ async function awardAchievement(){
+  const b=$("award-achievement");b.disabled=true;const username=$("achievement-member").value.trim();const title=$("achievement-title").value.trim();const description=$("achievement-description").value.trim();
+  const {data:member,error:lookupError}=await supabase.from("kindo_member_profiles").select("user_id").eq("username",username).maybeSingle();
+  if(lookupError||!member){$("achievement-message").textContent="Member not found or unavailable.";b.disabled=false;return;}
+  const {data:{user}}=await supabase.auth.getUser();
+  const {error}=await supabase.from("kindo_member_achievements").insert({user_id:member.user_id,title,description,awarded_by:user.id});
+  $("achievement-message").textContent=error?"Could not award achievement: "+error.message:"Achievement awarded.";b.disabled=false;if(!error){$("achievement-title").value="";$("achievement-description").value="";}
+ }
  let pendingMfaFactorId=null;
  const mfaSay=(message,bad=false)=>{const el=$("mfa-message");el.textContent=message;el.className=bad?"muted error":"muted";};
  async function loadMfaStatus(){
@@ -296,6 +314,7 @@
   await loadMfaStatus();
   await loadData();
   await loadPendingComments();
+  await loadPendingActivities();
   await loadCommentReports();
   await loadPendingEdits();
  }
@@ -304,6 +323,8 @@
  $("mfa-cancel").addEventListener("click",cancelMfaSetup);
  $("refresh").addEventListener("click",loadData);
  $("refresh-comments").addEventListener("click",loadPendingComments);
+ $("refresh-activities").addEventListener("click",loadPendingActivities);
+ $("award-achievement").addEventListener("click",awardAchievement);
  $("refresh-edits").addEventListener("click",loadPendingEdits);
  $("refresh-reports").addEventListener("click",loadCommentReports);
  $("signout").addEventListener("click",async()=>{const {error}=await supabase.auth.signOut();if(error)say(error.message,true);else location.href="community.html";});
