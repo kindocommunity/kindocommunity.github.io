@@ -16,6 +16,23 @@
 <section class="hero"><small>PRIVATE CONTROL CENTER</small><h1>Administrator Dashboard</h1><p>Review contributions, monitor publishing activity and keep community content accountable.</p></section>
 <div id="access-state" class="panel"><p class="muted">Checking your account permissions…</p></div>
 <div id="admin-app" hidden>
+<section class="panel" id="mfa-panel">
+ <div class="heading"><h2>Administrator Two-Factor Authentication</h2><span class="tag" id="mfa-status">Checking…</span></div>
+ <p class="muted">Secure this administrator account with an authenticator app. Scan the QR code, then enter the current six-digit code to verify setup.</p>
+ <div id="mfa-existing" class="muted" aria-live="polite">Checking authenticator status…</div>
+ <div id="mfa-enroll-area" hidden>
+  <p><strong>1. Scan this QR code with Google Authenticator or another TOTP app.</strong></p>
+  <img id="mfa-qr" alt="Authenticator setup QR code" style="display:block;width:210px;height:210px;max-width:100%;background:#fff;padding:10px;border:1px solid var(--line);border-radius:10px">
+  <p class="muted">If scanning does not work, enter this setup key manually:</p>
+  <p id="mfa-secret" style="overflow-wrap:anywhere;font-weight:800;letter-spacing:2px"></p>
+  <label for="mfa-code"><strong>2. Enter the six-digit code from your authenticator app</strong></label>
+  <input id="mfa-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="000000" style="display:block;width:min(260px,100%);padding:11px;border:1px solid var(--line);border-radius:8px;margin:8px 0">
+  <button class="btn" id="mfa-verify" type="button">Verify & Enable</button>
+  <button class="btn secondary" id="mfa-cancel" type="button">Cancel Setup</button>
+ </div>
+ <div id="mfa-actions" class="actions"><button class="btn" id="mfa-begin" type="button">Set Up Authenticator</button></div>
+ <p id="mfa-message" class="muted" role="status" aria-live="polite"></p>
+</section>
 <section class="cards" aria-label="Community statistics">
 <div class="stat"><span>All submissions</span><strong id="stat-total">—</strong></div>
 <div class="stat"><span>Awaiting review</span><strong id="stat-pending">—</strong></div>
@@ -85,6 +102,7 @@
   const {error}=await supabase.from("kindo_posts").update(update).eq("id",post.id).eq("status",post.status);
   if(error){say("Action failed: "+error.message,true);button.disabled=false;return;}
   say(status==="deleted"?"Contribution moved to the deleted archive.":status==="unpublished"?"Contribution is now unpublished.":status==="published"?"Contribution published.":"Contribution status updated.");
+  await loadMfaStatus();
   await loadData();await loadPendingComments();
  }
  async function loadData(){
@@ -203,6 +221,51 @@
    article.append(actions);box.append(article);
   }
  }
+
+ let pendingMfaFactorId=null;
+ const mfaSay=(message,bad=false)=>{const el=$("mfa-message");el.textContent=message;el.className=bad?"muted error":"muted";};
+ async function loadMfaStatus(){
+  const {data,error}=await supabase.auth.mfa.listFactors();
+  if(error){$("mfa-status").textContent="Unavailable";$("mfa-existing").textContent="Could not check authenticator status: "+error.message;return;}
+  const verified=(data?.totp||[]).filter(f=>f.status==="verified");
+  const unverified=(data?.totp||[]).filter(f=>f.status==="unverified");
+  $("mfa-status").textContent=verified.length?"Enabled":"Not enabled";
+  $("mfa-existing").textContent=verified.length?"A verified authenticator is linked to this administrator account.":unverified.length?"An unfinished authenticator setup exists. Continue only if you still have its authenticator app.":"No authenticator is currently linked to this administrator account.";
+  $("mfa-begin").hidden=verified.length>0;
+  if(unverified.length){pendingMfaFactorId=unverified[0].id;}
+ }
+ async function beginMfaSetup(){
+  $("mfa-begin").disabled=true;mfaSay("Preparing secure authenticator setup…");
+  const {data,error}=await supabase.auth.mfa.enroll({factorType:"totp",friendlyName:"KINDO Administrator"});
+  $("mfa-begin").disabled=false;
+  if(error){mfaSay("Setup could not start: "+error.message,true);return;}
+  pendingMfaFactorId=data.id;
+  $("mfa-qr").src="data:image/svg+xml;charset=UTF-8,"+encodeURIComponent(data.totp.qr_code);
+  $("mfa-secret").textContent=data.totp.secret;
+  $("mfa-enroll-area").hidden=false;$("mfa-begin").hidden=true;
+  $("mfa-existing").textContent="Authenticator setup is pending verification. It is not active yet.";
+  mfaSay("Scan the QR code, then enter the six-digit code.");
+ }
+ async function verifyMfaSetup(){
+  const code=$("mfa-code").value.replace(/\D/g,"");
+  if(!pendingMfaFactorId||!/^\d{6}$/.test(code)){mfaSay("Enter the six-digit code from your authenticator app.",true);return;}
+  $("mfa-verify").disabled=true;
+  const {data:challenge,error:challengeError}=await supabase.auth.mfa.challenge({factorId:pendingMfaFactorId});
+  if(challengeError){mfaSay("Could not create verification challenge: "+challengeError.message,true);$("mfa-verify").disabled=false;return;}
+  const {error}=await supabase.auth.mfa.verify({factorId:pendingMfaFactorId,challengeId:challenge.id,code});
+  $("mfa-verify").disabled=false;
+  if(error){mfaSay("Code not accepted. Check your authenticator app and try the current code again.",true);return;}
+  $("mfa-enroll-area").hidden=true;$("mfa-code").value="";
+  mfaSay("Two-factor authentication has been verified and enabled for this account.");
+  await loadMfaStatus();
+ }
+ async function cancelMfaSetup(){
+  if(!pendingMfaFactorId)return;
+  const {error}=await supabase.auth.mfa.unenroll({factorId:pendingMfaFactorId});
+  if(error){mfaSay("Could not cancel setup: "+error.message,true);return;}
+  pendingMfaFactorId=null;$("mfa-enroll-area").hidden=true;$("mfa-begin").hidden=false;
+  $("mfa-secret").textContent="";$("mfa-qr").removeAttribute("src");mfaSay("Unverified setup cancelled.");await loadMfaStatus();
+ }
  async function start(){
   const {data:{session}}=await supabase.auth.getSession();
   if(!session){$("access-state").innerHTML='<p>You are not signed in.</p><p class="muted">Sign in through the KINDO Community page, then return here.</p><a class="btn" href="community.html?next=admin-dashboard.html#login">Go to Member Login</a>';return;}
@@ -214,6 +277,9 @@
   await loadCommentReports();
   await loadPendingEdits();
  }
+ $("mfa-begin").addEventListener("click",beginMfaSetup);
+ $("mfa-verify").addEventListener("click",verifyMfaSetup);
+ $("mfa-cancel").addEventListener("click",cancelMfaSetup);
  $("refresh").addEventListener("click",loadData);
  $("refresh-comments").addEventListener("click",loadPendingComments);
  $("refresh-edits").addEventListener("click",loadPendingEdits);
