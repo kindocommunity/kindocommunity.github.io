@@ -187,7 +187,7 @@
    if(row.status==="open"){
     const b=document.createElement("button");b.className="btn";b.textContent="Mark Reviewed";b.onclick=async()=>{
      b.disabled=true;
-     const {error}=await supabase.from("kindo_comment_reports").update({status:"reviewed",reviewed_at:new Date().toISOString(),reviewed_by:(await supabase.auth.getUser()).data.user?.id||null}).eq("id",row.id).eq("status","open");
+     const {error}=await supabase.rpc("admin_update_kindo_report_status",{p_report_id:row.id,p_expected_status:"open",p_new_status:"reviewed"});
      if(error){say("Report update failed: "+error.message,true);b.disabled=false;}else{say("Report review saved.");await loadCommentReports();}
     };actions.append(b);
    }else{
@@ -196,7 +196,7 @@
    if(row.status!=="dismissed"){
     const dismiss=document.createElement("button");dismiss.className="btn secondary";dismiss.textContent="Dismiss Report";dismiss.onclick=async()=>{
      dismiss.disabled=true;
-     const {error}=await supabase.from("kindo_comment_reports").update({status:"dismissed",reviewed_at:new Date().toISOString(),reviewed_by:(await supabase.auth.getUser()).data.user?.id||null}).eq("id",row.id).eq("status",row.status);
+     const {error}=await supabase.rpc("admin_update_kindo_report_status",{p_report_id:row.id,p_expected_status:row.status,p_new_status:"dismissed"});
      if(error){say("Report update failed: "+error.message,true);dismiss.disabled=false;}else{say("Report dismissed.");await loadCommentReports();}
     };actions.append(dismiss);
    }
