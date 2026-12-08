@@ -266,12 +266,34 @@
   pendingMfaFactorId=null;$("mfa-enroll-area").hidden=true;$("mfa-begin").hidden=false;
   $("mfa-secret").textContent="";$("mfa-qr").removeAttribute("src");mfaSay("Unverified setup cancelled.");await loadMfaStatus();
  }
+ async function showAdminMfaChallenge(){
+  $("admin-app").hidden=true;$("signout").hidden=false;$("access-state").hidden=false;
+  $("access-state").innerHTML='<h2>Administrator verification required</h2><p class="muted">Enter the current six-digit code from your authenticator app to continue to the KINDO control center.</p><label for="admin-mfa-code">Authenticator code</label><input id="admin-mfa-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000" style="display:block;width:min(260px,100%);padding:11px;border:1px solid var(--line);border-radius:8px;margin:8px 0"><button class="btn" id="admin-mfa-submit" type="button">Verify & Continue</button><p id="admin-mfa-error" class="error" role="status" aria-live="polite"></p><button class="btn secondary" id="admin-mfa-signout" type="button">Sign Out</button>';
+  $("admin-mfa-submit").addEventListener("click",async()=>{
+   const code=$("admin-mfa-code").value.replace(/\D/g,""),err=$("admin-mfa-error");err.textContent="";
+   if(!/^\d{6}$/.test(code)){err.textContent="Enter the six-digit code.";return;}
+   const {data:factors,error:listError}=await supabase.auth.mfa.listFactors();
+   if(listError){err.textContent="Could not check your authenticator. Please try again.";return;}
+   const factor=(factors?.totp||[]).find(f=>f.status==="verified");
+   if(!factor){err.textContent="No verified authenticator was found. Contact the site administrator.";return;}
+   const {data:challenge,error:challengeError}=await supabase.auth.mfa.challenge({factorId:factor.id});
+   if(challengeError){err.textContent="Could not start verification. Please try again.";return;}
+   const {error:verifyError}=await supabase.auth.mfa.verify({factorId:factor.id,challengeId:challenge.id,code});
+   if(verifyError){err.textContent="Code not accepted. Check the current code in your authenticator app.";return;}
+   await start();
+  });
+  $("admin-mfa-signout").addEventListener("click",async()=>{await supabase.auth.signOut();location.href="community.html";});
+ }
  async function start(){
   const {data:{session}}=await supabase.auth.getSession();
-  if(!session){$("access-state").innerHTML='<p>You are not signed in.</p><p class="muted">Sign in through the KINDO Community page, then return here.</p><a class="btn" href="community.html?next=admin-dashboard.html#login">Go to Member Login</a>';return;}
+  if(!session){$("admin-app").hidden=true;$("signout").hidden=true;$("access-state").hidden=false;$("access-state").innerHTML='<p>You are not signed in.</p><p class="muted">Sign in through the KINDO Community page, then return here.</p><a class="btn" href="community.html?next=admin-dashboard.html#login">Go to Member Login</a>';return;}
   const {data:isAdmin,error}=await supabase.rpc("is_kindo_admin");
-  if(error||!isAdmin){$("access-state").innerHTML='<p class="error">Access denied.</p><p class="muted">This account does not have administrator permissions.</p><a href="community.html">Return to Community</a>';return;}
+  if(error||!isAdmin){$("admin-app").hidden=true;$("access-state").hidden=false;$("access-state").innerHTML='<p class="error">Access denied.</p><p class="muted">This account does not have administrator permissions.</p><a href="community.html">Return to Community</a>';return;}
+  const {data:aal,error:aalError}=await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+  if(aalError){$("admin-app").hidden=true;$("access-state").hidden=false;$("access-state").textContent="Could not verify administrator security level. Access is blocked; please refresh and try again.";return;}
+  if(aal?.nextLevel==="aal2"&&aal?.currentLevel!=="aal2"){await showAdminMfaChallenge();return;}
   $("access-state").hidden=true;$("admin-app").hidden=false;$("signout").hidden=false;
+  await loadMfaStatus();
   await loadData();
   await loadPendingComments();
   await loadCommentReports();
