@@ -52,7 +52,7 @@ input[type=checkbox]{display:inline-block;width:auto;margin-right:7px}
 form button{margin-top:10px}
 button:disabled,input:disabled,textarea:disabled{opacity:.55;cursor:not-allowed}
 .notice{background:#fff8e7;border:1px solid #f1e2b9;border-radius:11px;padding:12px;color:#765c20;font-size:12px}
-.side-panel{position:sticky;top:94px}
+.member-search{margin:0 0 20px}.member-search-row{display:flex;gap:9px}.member-search-row input{flex:1;min-width:0}.member-search-results{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:9px;margin-top:12px}.member-result{display:flex;align-items:center;gap:11px;padding:11px;border:1px solid var(--line);border-radius:12px;background:#fbfcfd}.member-result:hover{border-color:var(--gold);background:#fffdf5}.member-result-avatar{width:40px;height:40px;flex:0 0 40px;border-radius:13px;background:linear-gradient(145deg,var(--gold),#fff0a9);display:grid;place-items:center;color:var(--navy);font-weight:900}.member-result strong{display:block;color:var(--navy);font-size:13px}.member-result small{color:var(--muted);font-size:11px}.side-panel{position:sticky;top:94px}
 .side-panel .panel{padding:19px}
 .side-panel h2{margin-bottom:10px}
 .status-dot{display:inline-block;width:7px;height:7px;background:#42a66c;border-radius:50%;margin-right:6px}
@@ -68,7 +68,7 @@ footer .page-shell{display:flex;justify-content:space-between;gap:12px;flex-wrap
  <div class="header-inner">
   <a class="brand" href="index.html"><span class="brand-mark">K</span><span>KINDO</span></a>
   <nav class="main-nav" aria-label="Main navigation">
-   <a href="index.html">Home</a><a href="#approved-contributions">Community Feed</a><a href="#share">Share</a><a href="member-dashboard.html">Member Dashboard</a><a href="#register">Join</a><a class="header-cta" href="#login">Member Login</a>
+   <a href="index.html">Home</a><a href="#approved-contributions">Community Feed</a><a href="#share">Share</a><a href="#member-search">Find Members</a><a href="member-dashboard.html">Member Dashboard</a><a href="#register">Join</a><a class="header-cta" href="#login">Member Login</a>
   </nav>
  </div>
 </header>
@@ -78,6 +78,12 @@ footer .page-shell{display:flex;justify-content:space-between;gap:12px;flex-wrap
   <h1>Kindness matters when it becomes action.</h1>
   <p>A shared space for real stories, useful knowledge and community initiatives. Share what you learn, what you build and how you help.</p>
   <div class="hero-actions"><a class="btn btn-gold" href="#share">Share a Contribution</a><a class="btn btn-muted" href="#approved-contributions">Explore the Feed</a></div>
+ </section>
+ <section class="panel member-search" id="member-search">
+  <div class="panel-heading"><h2>Find a KINDO Member</h2><span class="pill">Community Directory</span></div>
+  <p class="section-copy">Search by member name or username and visit their public KINDO profile.</p>
+  <form id="member-search-form"><div class="member-search-row"><input id="member-search-input" minlength="2" maxlength="60" autocomplete="off" placeholder="Search a name or @username…" aria-label="Search members"><button class="btn btn-gold" type="submit">Search</button></div></form>
+  <div id="member-search-results" class="member-search-results" aria-live="polite"><p class="muted">Enter at least two characters to find members.</p></div>
  </section>
  <div class="content-grid">
   <section>
@@ -143,6 +149,16 @@ footer .page-shell{display:flex;justify-content:space-between;gap:12px;flex-wrap
  const supabase = window.supabase.createClient("https://dihjhppoefevhozvqoyw.supabase.co","sb_publishable_6uA1fYnP9oub15bAebpQhw_wZCYP9iI",{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:"sb-dihjhppoefevhozvqoyw-auth-token"}});
  const $ = id => document.getElementById(id);
  const show = (id,msg,error=false) => {const e=$(id);if(e){e.textContent=msg;e.style.color=error?"#b42318":"#167b65";e.setAttribute("role","status");}};
+ const memberSearchForm=$("member-search-form");
+ if(memberSearchForm) memberSearchForm.addEventListener("submit",async e=>{
+  e.preventDefault();const input=$("member-search-input");const box=$("member-search-results");const query=input.value.trim().replace(/^@/,"");
+  box.replaceChildren();if(query.length<2){const p=document.createElement("p");p.className="muted";p.textContent="Please enter at least two characters.";box.append(p);return;}
+  const button=memberSearchForm.querySelector("button");button.disabled=true;const {data,error}=await supabase.rpc("search_kindo_members",{p_query:query});button.disabled=false;
+  if(error){const p=document.createElement("p");p.className="muted";p.textContent="Member search is temporarily unavailable. Please try again.";box.append(p);return;}
+  if(!data?.length){const p=document.createElement("p");p.className="muted";p.textContent="No visible members matched your search.";box.append(p);return;}
+  data.forEach(member=>{const a=document.createElement("a");a.className="member-result";a.href="profile.html?u="+encodeURIComponent(member.username);const avatar=document.createElement("span");avatar.className="member-result-avatar";avatar.textContent=(member.display_name||"K").trim().charAt(0).toUpperCase();const details=document.createElement("span");const name=document.createElement("strong");name.textContent=member.display_name||"KINDO Member";const handle=document.createElement("small");handle.textContent="@"+member.username;details.append(name,handle);a.append(avatar,details);box.append(a);});
+ });
+
  const busy = (f,v) => f && f.querySelectorAll("button").forEach(b=>b.disabled=v);
  function openImageLightbox(src,alt){
   let viewer=document.getElementById("kindo-image-lightbox");
