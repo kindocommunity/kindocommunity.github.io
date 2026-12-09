@@ -64,8 +64,8 @@ const fallbackLogo="64A269D3-5841-4AB2-A23A-33C9F1B1E939.png";
 function put(id,value){$(id).textContent=value||""}
 function render(p){
  record=p;put("org-name",p.display_name);put("org-slogan",p.slogan);put("org-tagline",p.tagline);put("org-about",p.about);put("org-mission",p.mission);put("org-vision",p.vision);
- const logo=$("org-logo");logo.src=p.logo_path?db.storage.from("kindo-organization-media").getPublicUrl(p.logo_path).data.publicUrl:fallbackLogo;
- const cover=$("org-cover");cover.style.backgroundImage=p.cover_path?"url('"+db.storage.from("kindo-organization-media").getPublicUrl(p.cover_path).data.publicUrl+"')":"linear-gradient(120deg,#081b36,#173c5d)";
+ const logo=$("org-logo");logo.src=p.logo_path?db.storage.from("kindo-profile-media").getPublicUrl(p.logo_path).data.publicUrl:fallbackLogo;
+ const cover=$("org-cover");cover.style.backgroundImage=p.cover_path?"url('"+db.storage.from("kindo-profile-media").getPublicUrl(p.cover_path).data.publicUrl+"')":"linear-gradient(120deg,#081b36,#173c5d)";
  const values=$("org-values");values.replaceChildren();(p.values||"").split(/\n|,/).map(x=>x.trim()).filter(Boolean).forEach(v=>{const s=document.createElement("span");s.className="value";s.textContent=v;values.append(s)});
  const hasContact=!!(p.public_contact||p.website_url);$("contact-panel").hidden=!hasContact;put("org-contact",p.public_contact);
  if(p.website_url){$("org-website").href=p.website_url;$("org-website").hidden=false}else $("org-website").hidden=true;
@@ -90,8 +90,8 @@ async function upload(file,kind){
  if(!file)return null;
  if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>8*1024*1024)throw new Error("Choose a JPG, PNG or WebP image under 8 MB.");
  const ext=file.type==="image/png"?"png":file.type==="image/webp"?"webp":"jpg";
- const path="kindo/"+kind+"-"+Date.now()+"."+ext;
- const {error}=await db.storage.from("kindo-organization-media").upload(path,file,{contentType:file.type,upsert:false});
+ const path="organizations/kindo/"+kind+"-"+Date.now()+"."+ext;
+ const {error}=await db.storage.from("kindo-profile-media").upload(path,file,{contentType:file.type,upsert:false});
  if(error)throw error;return path;
 }
 $("org-form").addEventListener("submit",async e=>{
