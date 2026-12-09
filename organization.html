@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#081B36">
+<title>KINDO | Official Organization Profile</title>
+<meta name="description" content="The official organization profile of KINDO — Kindness Without Borders.">
+<style>
+:root{--navy:#081B36;--navy2:#102b4b;--gold:#F4C542;--green:#25845d;--paper:#f4f7fa;--white:#fff;--ink:#1d2b3c;--muted:#68788b;--line:#e4eaf0}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.65 Inter,Arial,sans-serif}a{color:inherit;text-decoration:none}button,input,textarea{font:inherit}
+header{background:var(--navy);color:#fff}.wrap{width:min(1080px,92%);margin:auto}.top{min-height:70px;display:flex;align-items:center;justify-content:space-between;gap:15px}.brand{font-size:22px;font-weight:900;letter-spacing:2px}.nav{display:flex;gap:18px;flex-wrap:wrap;color:#e4ebf4;font-size:13px}
+.cover{margin:26px 0 0;min-height:270px;border-radius:18px 18px 0 0;background:linear-gradient(120deg,#081b36,#173c5d);background-position:center;background-size:cover;position:relative;overflow:hidden}
+.cover:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(8,27,54,.22),rgba(8,27,54,.05))}
+.identity{background:#fff;border:1px solid var(--line);border-top:0;border-radius:0 0 18px 18px;padding:0 28px 24px;display:flex;align-items:flex-end;gap:18px;position:relative}
+.logo{width:126px;height:126px;object-fit:contain;background:#fff;border:5px solid #fff;border-radius:22px;box-shadow:0 6px 22px #081b3620;margin-top:-55px;z-index:2}
+h1{font-size:clamp(27px,4vw,38px);line-height:1.2;color:var(--navy);margin:14px 0 2px}.slogan{color:var(--green);font-weight:800}.tagline{color:var(--muted);font-size:13px}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:18px;margin:20px 0 44px;align-items:start}.panel{background:#fff;border:1px solid var(--line);border-radius:15px;padding:22px;margin-bottom:16px;box-shadow:0 8px 24px #081b3608}
+h2{color:var(--navy);font-size:19px;margin:0 0 10px}.muted{color:var(--muted);font-size:13px}.copy{white-space:pre-line;line-height:1.8}.values{display:flex;flex-wrap:wrap;gap:8px}.value{background:#edf5ef;color:#245c3b;border-radius:20px;padding:6px 11px;font-size:12px;font-weight:700}
+.btn{border:0;border-radius:9px;padding:10px 14px;background:var(--green);color:#fff;font-weight:700;cursor:pointer}.btn.gold{background:var(--gold);color:var(--navy)}.btn.light{background:#edf1f5;color:#35465a}
+.links{display:grid;gap:9px}.links a{padding:11px 12px;border:1px solid var(--line);border-radius:9px;color:var(--navy);font-weight:700}
+label{display:block;color:#34465a;font-size:12px;font-weight:700;margin:11px 0 4px}input,textarea{display:block;width:100%;padding:10px 11px;border:1px solid #dce4ec;border-radius:9px;background:#fbfcfd;color:var(--ink)}textarea{resize:vertical}.editor{border:1px dashed #cbd5df}.editor h2{margin-bottom:4px}.editor details>summary{cursor:pointer;font-weight:800;color:var(--navy)}.status{font-size:13px;color:var(--muted);min-height:22px}.empty{padding:18px;background:#f8fafc;border-radius:10px;color:var(--muted);font-size:13px}[hidden]{display:none!important}
+@media(max-width:760px){.top{padding:12px 0;align-items:flex-start;flex-direction:column}.cover{min-height:190px}.identity{padding:0 17px 18px;gap:12px}.logo{width:94px;height:94px;margin-top:-42px;border-radius:17px}.main{grid-template-columns:1fr}.panel{padding:18px}}
+</style>
+</head>
+<body>
+<header><div class="wrap top"><a class="brand" href="index.html">KINDO</a><nav class="nav"><a href="index.html">Home</a><a href="community.html">Community</a><a href="community.html#member-search">Members</a></nav></div></header>
+<main class="wrap">
+<section class="cover" id="org-cover" aria-label="KINDO cover image"></section>
+<section class="identity"><img class="logo" id="org-logo" src="64A269D3-5841-4AB2-A23A-33C9F1B1E939.png" alt="KINDO official emblem"><div><h1 id="org-name">KINDO</h1><div class="slogan" id="org-slogan">Kindness Without Borders</div><div class="tagline" id="org-tagline">A Kinder World Together</div></div></section>
+<div class="main"><section>
+<div class="panel"><h2>About KINDO</h2><p class="copy" id="org-about">A community beyond borders, bringing people together through kindness, generosity, cooperation, responsibility and meaningful positive action.</p></div>
+<div class="panel"><h2>Our Mission</h2><p class="copy" id="org-mission"></p></div>
+<div class="panel"><h2>Our Vision</h2><p class="copy" id="org-vision"></p></div>
+<div class="panel"><h2>Our Values</h2><div class="values" id="org-values"></div></div>
+<div class="panel"><h2>KINDO in Action</h2><p class="muted">Explore official questions, community discussions, stories and positive actions shared across the KINDO community.</p><a class="btn" href="community.html">Visit the Community</a></div>
+</section>
+<aside>
+<div class="panel"><h2>Connect with KINDO</h2><div class="links"><a href="community.html">Community Feed</a><a href="community.html#register">Join the Community</a><a href="community.html#member-search">Find Members</a></div></div>
+<div class="panel" id="contact-panel" hidden><h2>Official Contact</h2><p id="org-contact" class="muted"></p><a id="org-website" class="btn light" href="#" target="_blank" rel="noopener" hidden>Visit Website</a></div>
+<div class="panel editor" id="org-editor" hidden><details><summary>Edit Official Organization Profile</summary><p class="muted">Changes are published as the official voice of KINDO. Administrator verification is required.</p>
+<form id="org-form">
+<label for="edit-name">Organization name</label><input id="edit-name" maxlength="80" required>
+<label for="edit-slogan">Official slogan</label><input id="edit-slogan" maxlength="120" required>
+<label for="edit-tagline">Tagline</label><input id="edit-tagline" maxlength="140">
+<label for="edit-about">About KINDO</label><textarea id="edit-about" rows="4" maxlength="3000"></textarea>
+<label for="edit-mission">Mission</label><textarea id="edit-mission" rows="3" maxlength="2000"></textarea>
+<label for="edit-vision">Vision</label><textarea id="edit-vision" rows="3" maxlength="2000"></textarea>
+<label for="edit-values">Values (one per line)</label><textarea id="edit-values" rows="4" maxlength="1000"></textarea>
+<label for="edit-contact">Public contact (optional)</label><input id="edit-contact" maxlength="160" placeholder="Public email or contact page">
+<label for="edit-website">Official website (optional)</label><input id="edit-website" type="url" maxlength="300" placeholder="https://">
+<label for="edit-logo">Organization logo (PNG, JPG or WebP; max 8 MB)</label><input id="edit-logo" type="file" accept="image/jpeg,image/png,image/webp">
+<label for="edit-cover">Organization cover (PNG, JPG or WebP; max 8 MB)</label><input id="edit-cover" type="file" accept="image/jpeg,image/png,image/webp">
+<button class="btn gold" id="save-org" type="submit">Save Official Profile</button><p id="org-save-status" class="status" role="status" aria-live="polite"></p>
+</form></details></div>
+</aside></div>
+</main>
+<footer class="wrap muted">KINDO — Kindness Without Borders</footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(()=> {
+const db=window.supabase.createClient("https://dihjhppoefevhozvqoyw.supabase.co","sb_publishable_6uA1fYnP9oub15bAebpQhw_wZCYP9iI",{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:"sb-dihjhppoefevhozvqoyw-auth-token"}});
+const $=id=>document.getElementById(id);let record=null;
+const fallbackLogo="64A269D3-5841-4AB2-A23A-33C9F1B1E939.png";
+function put(id,value){$(id).textContent=value||""}
+function render(p){
+ record=p;put("org-name",p.display_name);put("org-slogan",p.slogan);put("org-tagline",p.tagline);put("org-about",p.about);put("org-mission",p.mission);put("org-vision",p.vision);
+ const logo=$("org-logo");logo.src=p.logo_path?db.storage.from("kindo-organization-media").getPublicUrl(p.logo_path).data.publicUrl:fallbackLogo;
+ const cover=$("org-cover");cover.style.backgroundImage=p.cover_path?"url('"+db.storage.from("kindo-organization-media").getPublicUrl(p.cover_path).data.publicUrl+"')":"linear-gradient(120deg,#081b36,#173c5d)";
+ const values=$("org-values");values.replaceChildren();(p.values||"").split(/\n|,/).map(x=>x.trim()).filter(Boolean).forEach(v=>{const s=document.createElement("span");s.className="value";s.textContent=v;values.append(s)});
+ const hasContact=!!(p.public_contact||p.website_url);$("contact-panel").hidden=!hasContact;put("org-contact",p.public_contact);
+ if(p.website_url){$("org-website").href=p.website_url;$("org-website").hidden=false}else $("org-website").hidden=true;
+ ["name","slogan","tagline","about","mission","vision","values"].forEach(k=>$("edit-"+k).value=p[k]||"");$("edit-contact").value=p.public_contact||"";$("edit-website").value=p.website_url||"";
+}
+async function load(){
+ $("org-about").textContent="Loading the official KINDO profile…";
+ const {data,error}=await db.from("kindo_organization_profile").select("*").eq("slug","kindo").maybeSingle();
+ if(error){$("org-about").textContent="The official profile could not be loaded. Please refresh the page.";return;}
+ if(data)render(data);
+ const {data:{session}}=await db.auth.getSession();
+ if(session){
+  const {data:isAdmin}=await db.rpc("is_kindo_admin");
+  if(isAdmin===true){
+   const {data:aal}=await db.auth.mfa.getAuthenticatorAssuranceLevel();
+   if(aal?.currentLevel==="aal2")$("org-editor").hidden=false;
+   else $("org-editor").hidden=true;
+  }
+ }
+}
+async function upload(file,kind){
+ if(!file)return null;
+ if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>8*1024*1024)throw new Error("Choose a JPG, PNG or WebP image under 8 MB.");
+ const ext=file.type==="image/png"?"png":file.type==="image/webp"?"webp":"jpg";
+ const path="kindo/"+kind+"-"+Date.now()+"."+ext;
+ const {error}=await db.storage.from("kindo-organization-media").upload(path,file,{contentType:file.type,upsert:false});
+ if(error)throw error;return path;
+}
+$("org-form").addEventListener("submit",async e=>{
+ e.preventDefault();const b=$("save-org");b.disabled=true;$("org-save-status").textContent="Saving…";
+ try{
+  const {data:{session}}=await db.auth.getSession();if(!session)throw new Error("Administrator sign-in is required.");
+  const {data:isAdmin,error:roleError}=await db.rpc("is_kindo_admin");if(roleError||!isAdmin)throw new Error("Administrator permission is required.");
+  const {data:aal,error:aalError}=await db.auth.mfa.getAuthenticatorAssuranceLevel();if(aalError||aal?.currentLevel!=="aal2")throw new Error("Complete administrator two-factor verification before saving.");
+  let logo_path=record.logo_path,cover_path=record.cover_path;
+  const logoFile=$("edit-logo").files[0],coverFile=$("edit-cover").files[0];
+  if(logoFile)logo_path=await upload(logoFile,"logo");
+  if(coverFile)cover_path=await upload(coverFile,"cover");
+  const values={slug:"kindo",display_name:$("edit-name").value.trim(),slogan:$("edit-slogan").value.trim(),tagline:$("edit-tagline").value.trim(),about:$("edit-about").value.trim(),mission:$("edit-mission").value.trim(),vision:$("edit-vision").value.trim(),values:$("edit-values").value.trim(),public_contact:$("edit-contact").value.trim()||null,website_url:$("edit-website").value.trim()||null,logo_path,cover_path,updated_at:new Date().toISOString()};
+  const {data,error}=await db.from("kindo_organization_profile").update(values).eq("slug","kindo").select("*").single();
+  if(error)throw error;render(data);$("edit-logo").value="";$("edit-cover").value="";$("org-save-status").textContent="Official KINDO profile updated successfully.";
+ }catch(error){$("org-save-status").textContent=error.message||"Could not save the profile.";}
+ finally{b.disabled=false;}
+});
+load();
+})();
+</script>
+</body></html>
