@@ -135,7 +135,7 @@ footer .page-shell{display:flex;justify-content:space-between;gap:12px;flex-wrap
      <button class="btn" type="submit">Log In</button>
     </form><button class="btn btn-muted" id="kindo-reset-password" type="button">Forgot password?</button></div>
     <p id="kindo-login-message" class="muted" aria-live="polite"></p>
-    <div id="kindo-account-panel" hidden><p class="muted"><span class="status-dot"></span>Signed in as <strong id="kindo-account-email"></strong></p><a class="btn" href="member-dashboard.html">Open Member Dashboard</a><button class="btn btn-muted" id="kindo-logout" type="button">Sign Out</button><p id="kindo-account-message" class="muted" aria-live="polite"></p></div>
+    <div id="kindo-account-panel" hidden><p class="muted"><span class="status-dot"></span>Signed in as <strong id="kindo-account-email"></strong></p><a class="btn" href="member-dashboard.html">Open Member Dashboard</a><a class="btn" id="kindo-admin-dashboard-link" href="admin-dashboard.html" hidden>Open Admin Dashboard</a><button class="btn btn-muted" id="kindo-logout" type="button">Sign Out</button><p id="kindo-account-message" class="muted" aria-live="polite"></p></div>
    </div>
    <div class="panel" id="register">
     <h2>Create an Account</h2><p class="section-copy">Join the KINDO community. Email confirmation is required.</p>
@@ -404,14 +404,12 @@ footer .page-shell{display:flex;justify-content:space-between;gap:12px;flex-wrap
   e.preventDefault();busy(login,true);
   const {data:loginData,error}=await supabase.auth.signInWithPassword({email:$("kindo-login-email").value.trim(),password:$("kindo-login-password").value});
   if(error){show("kindo-login-message",error.message,true);busy(login,false);return;}
-  const signedInEmail=(loginData.user?.email||"").trim().toLowerCase();
-  if(signedInEmail==="kindo.community@gmail.com"){window.location.replace("admin-dashboard.html");return;}
   show("kindo-login-message","Signed in. Checking account permissions…");
   const {data:isAdmin,error:roleError}=await supabase.rpc("is_kindo_admin");
   busy(login,false);
   if(roleError){show("kindo-login-message","Signed in, but account permissions could not be checked. Please use the direct dashboard link.",true);return;}
   const next=new URLSearchParams(window.location.search).get("next");
-  if(isAdmin){window.location.replace("admin-dashboard.html");return;}
+  if(isAdmin){show("kindo-login-message","Signed in as KINDO administrator. You can view the public Community page or open your Admin Dashboard.");return;}
   if(next==="admin-dashboard.html"){show("kindo-login-message","This account does not have administrator permissions.",true);return;}
   window.location.replace("member-dashboard.html");
  });
@@ -431,6 +429,8 @@ footer .page-shell{display:flex;justify-content:space-between;gap:12px;flex-wrap
   if($("kindo-submit-panel"))$("kindo-submit-panel").hidden=!yes;
   if($("kindo-submit-guest"))$("kindo-submit-guest").hidden=yes;
   if(yes&&$("kindo-account-email"))$("kindo-account-email").textContent=session.user.email||"";
+  const adminLink=$("kindo-admin-dashboard-link");
+  if(adminLink){adminLink.hidden=true;if(yes){const {data:isAdmin}=await supabase.rpc("is_kindo_admin");adminLink.hidden=!isAdmin;}}
   await loadCommunityPosts(yes?session.user:null);
  }
  supabase.auth.onAuthStateChange(()=>render());render();
