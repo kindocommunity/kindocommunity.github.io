@@ -42,6 +42,18 @@
 <div class="stat"><span>Suspended Members</span><strong id="member-suspended">—</strong></div>
 </div><p class="muted">Private administrator statistics. Active means signed in during the last 30 days. Suspended means the account is currently banned.</p><p id="member-stats-message" class="muted" role="status" aria-live="polite"></p>
 </section>
+
+<section class="panel" id="admin-question-panel">
+ <div class="heading"><h2>Publish an Admin Question</h2><span class="tag">Official KINDO</span></div>
+ <p class="muted">Publish an official question or discussion topic directly to the public Community page. Members can discuss it using the existing comments, replies and likes.</p>
+ <label for="admin-question-title">Question title</label>
+ <input id="admin-question-title" maxlength="140" minlength="5" placeholder="Write a clear discussion title" style="display:block;width:100%;padding:11px;border:1px solid var(--line);border-radius:8px;margin:7px 0 12px">
+ <label for="admin-question-content">Question / discussion prompt</label>
+ <textarea id="admin-question-content" maxlength="10000" minlength="20" rows="5" placeholder="Explain the question and invite thoughtful discussion…" style="display:block;width:100%;padding:11px;border:1px solid var(--line);border-radius:8px;margin:7px 0 12px"></textarea>
+ <button class="btn" id="publish-admin-question" type="button">Publish to Public Community</button>
+ <p id="admin-question-message" class="muted" role="status" aria-live="polite"></p>
+</section>
+
 <section class="cards" aria-label="Community statistics">
 <div class="stat"><span>All submissions</span><strong id="stat-total">—</strong></div>
 <div class="stat"><span>Awaiting review</span><strong id="stat-pending">—</strong></div>
@@ -70,7 +82,16 @@
  const $=id=>document.getElementById(id);
  const say=(m,bad=false)=>{const e=$("admin-message");e.textContent=m;e.className=bad?"muted error":"muted";};
  const date=v=>v?new Date(v).toLocaleString():"—";
- function makePost(post,status){
+   async function editAdminQuestion(post,button){
+   const title=window.prompt("Edit question title:",post.title);if(title===null)return;
+   const content=window.prompt("Edit question text:",post.content);if(content===null)return;
+   if(title.trim().length<5||title.trim().length>140||content.trim().length<20||content.trim().length>10000){say("Title must be 5–140 characters and question text 20–10000 characters.",true);return;}
+   button.disabled=true;
+   const {error}=await supabase.from("kindo_posts").update({title:title.trim(),content:content.trim(),updated_at:new Date().toISOString()}).eq("id",post.id).eq("category","Admin Question").eq("status","published");
+   if(error){say("Could not edit admin question: "+error.message,true);button.disabled=false;return;}
+   say("Admin question updated.");await loadData();
+  }
+function makePost(post,status){
   const article=document.createElement("article");article.className="post";
   const tag=document.createElement("span");tag.className="tag";tag.textContent=post.category;
   const title=document.createElement("h3");title.textContent=post.title;
@@ -83,6 +104,7 @@
    const reject=document.createElement("button");reject.className="btn danger";reject.textContent="Reject";reject.onclick=()=>changeStatus(post,"rejected",reject);
    actions.append(approve,reject);
   }else if(status==="published"){
+    if(post.category==="Admin Question"){const edit=document.createElement("button");edit.className="btn secondary";edit.textContent="Edit Question";edit.onclick=()=>editAdminQuestion(post,edit);actions.append(edit);}
    const unpublish=document.createElement("button");unpublish.className="btn secondary";unpublish.textContent="Unpublish";unpublish.onclick=()=>changeStatus(post,"unpublished",unpublish);
    const archive=document.createElement("button");archive.className="btn danger";archive.textContent="Move to Deleted";archive.onclick=()=>changeStatus(post,"deleted",archive);
    actions.append(unpublish,archive);
@@ -116,7 +138,18 @@
   await loadMfaStatus();
   await loadData();await loadPendingComments();
  }
- async function loadMemberStats(){
+   async function publishAdminQuestion(){
+   const title=$("admin-question-title").value.trim(),content=$("admin-question-content").value.trim(),message=$("admin-question-message"),button=$("publish-admin-question");
+   if(title.length<5||title.length>140||content.length<20||content.length>10000){message.textContent="Enter a title (5–140 characters) and question text (20–10000 characters).";return;}
+   button.disabled=true;message.textContent="Publishing securely…";
+   const {data,error}=await supabase.rpc("admin_publish_kindo_question",{p_title:title,p_content:content});
+   button.disabled=false;
+   if(error){message.textContent="Could not publish: "+error.message;return;}
+   $("admin-question-title").value="";$("admin-question-content").value="";
+   message.textContent="Question published on the public Community page.";
+   await loadData();
+  }
+async function loadMemberStats(){
   const message=$("member-stats-message");
   message.textContent="Loading secure member statistics…";
   const {data,error}=await supabase.rpc("admin_get_kindo_member_stats");
@@ -345,7 +378,8 @@
  $("mfa-begin").addEventListener("click",beginMfaSetup);
  $("mfa-verify").addEventListener("click",verifyMfaSetup);
  $("mfa-cancel").addEventListener("click",cancelMfaSetup);
- $("refresh").addEventListener("click",loadData);\n $("refresh-members").addEventListener("click",loadMemberStats);
+ $("publish-admin-question").addEventListener("click",publishAdminQuestion);
+  $("refresh").addEventListener("click",loadData);\n $("refresh-members").addEventListener("click",loadMemberStats);
  $("refresh-comments").addEventListener("click",loadPendingComments);
  $("refresh-activities").addEventListener("click",loadPendingActivities);
  $("award-achievement").addEventListener("click",awardAchievement);
