@@ -33,6 +33,15 @@
  <div id="mfa-actions" class="actions"><button class="btn" id="mfa-begin" type="button">Set Up Authenticator</button></div>
  <p id="mfa-message" class="muted" role="status" aria-live="polite"></p>
 </section>
+<section class="panel" id="member-statistics">
+<div class="heading"><h2>Member Statistics</h2><button class="btn secondary" id="refresh-members" type="button">Refresh Members</button></div>
+<div class="cards" style="margin:12px 0">
+<div class="stat"><span>Total Members</span><strong id="member-total">—</strong></div>
+<div class="stat"><span>New Members · 30 days</span><strong id="member-new">—</strong></div>
+<div class="stat"><span>Active Members · 30 days</span><strong id="member-active">—</strong></div>
+<div class="stat"><span>Suspended Members</span><strong id="member-suspended">—</strong></div>
+</div><p class="muted">Private administrator statistics. Active means signed in during the last 30 days. Suspended means the account is currently banned.</p><p id="member-stats-message" class="muted" role="status" aria-live="polite"></p>
+</section>
 <section class="cards" aria-label="Community statistics">
 <div class="stat"><span>All submissions</span><strong id="stat-total">—</strong></div>
 <div class="stat"><span>Awaiting review</span><strong id="stat-pending">—</strong></div>
@@ -106,6 +115,19 @@
   say(status==="deleted"?"Contribution moved to the deleted archive.":status==="unpublished"?"Contribution is now unpublished.":status==="published"?"Contribution published.":"Contribution status updated.");
   await loadMfaStatus();
   await loadData();await loadPendingComments();
+ }
+ async function loadMemberStats(){
+  const message=$("member-stats-message");
+  message.textContent="Loading secure member statistics…";
+  const {data,error}=await supabase.rpc("admin_get_kindo_member_stats");
+  if(error){message.textContent="Could not load member statistics. Please refresh after administrator verification.";return;}
+  const stats=Array.isArray(data)?data[0]:data;
+  if(!stats){message.textContent="No member statistics were returned.";return;}
+  $("member-total").textContent=stats.total_members;
+  $("member-new").textContent=stats.new_members_30d;
+  $("member-active").textContent=stats.active_members_30d;
+  $("member-suspended").textContent=stats.suspended_members;
+  message.textContent="Statistics updated.";
  }
  async function loadData(){
   $("refresh").disabled=true;
@@ -323,7 +345,7 @@
  $("mfa-begin").addEventListener("click",beginMfaSetup);
  $("mfa-verify").addEventListener("click",verifyMfaSetup);
  $("mfa-cancel").addEventListener("click",cancelMfaSetup);
- $("refresh").addEventListener("click",loadData);
+ $("refresh").addEventListener("click",loadData);\n $("refresh-members").addEventListener("click",loadMemberStats);
  $("refresh-comments").addEventListener("click",loadPendingComments);
  $("refresh-activities").addEventListener("click",loadPendingActivities);
  $("award-achievement").addEventListener("click",awardAchievement);
