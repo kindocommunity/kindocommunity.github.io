@@ -11,7 +11,7 @@
 </style>
 </head>
 <body>
-<header class="top"><div class="wrap bar"><a class="brand" href="index.html">KINDO · ADMIN</a><nav><a href="community.html">Community</a><a href="member-dashboard.html">Member Dashboard</a><button class="btn secondary" id="signout" type="button" hidden>Sign Out</button></nav></div></header>
+<header class="top"><div class="wrap bar"><a class="brand" href="index.html">KINDO · ADMIN</a><nav><a href="community.html">Community</a><a href="member-dashboard.html">Member Dashboard</a><button class="btn secondary" id="signout" type="button">Sign Out</button></nav></div></header>
 <main class="wrap">
 <section class="hero"><small>PRIVATE CONTROL CENTER</small><h1>Administrator Dashboard</h1><p>Review contributions, monitor publishing activity and keep community content accountable.</p></section>
 <div id="access-state" class="panel"><p class="muted">Checking your account permissions…</p></div>
@@ -359,21 +359,42 @@ async function loadMemberStats(){
   });
   $("admin-mfa-signout").addEventListener("click",async()=>{await supabase.auth.signOut();location.href="community.html";});
  }
+ let startupInProgress=false;
+ function withTimeout(promise,ms,label){
+  let timer;
+  return Promise.race([promise,new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error(label+" timed out")),ms);})]).finally(()=>clearTimeout(timer));
+ }
  async function start(){
-  const {data:{session}}=await supabase.auth.getSession();
-  if(!session){$("admin-app").hidden=true;$("signout").hidden=true;$("access-state").hidden=false;$("access-state").innerHTML='<p>You are not signed in.</p><p class="muted">Sign in through the KINDO Community page, then return here.</p><a class="btn" href="community.html?next=admin-dashboard.html#login">Go to Member Login</a>';return;}
-  const {data:isAdmin,error}=await supabase.rpc("is_kindo_admin");
-  if(error||!isAdmin){$("admin-app").hidden=true;$("access-state").hidden=false;$("access-state").innerHTML='<p class="error">Access denied.</p><p class="muted">This account does not have administrator permissions.</p><a href="community.html">Return to Community</a>';return;}
-  const {data:aal,error:aalError}=await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
-  if(aalError){$("admin-app").hidden=true;$("access-state").hidden=false;$("access-state").textContent="Could not verify administrator security level. Access is blocked; please refresh and try again.";return;}
-  if(aal?.nextLevel==="aal2"&&aal?.currentLevel!=="aal2"){await showAdminMfaChallenge();return;}
-  $("access-state").hidden=true;$("admin-app").hidden=false;$("signout").hidden=false;
-  await loadMfaStatus();
-  await loadData();
-  await loadPendingComments();
-  await loadPendingActivities();
-  await loadCommentReports();
-  await loadPendingEdits();
+  if(startupInProgress)return;
+  startupInProgress=true;
+  $("signout").hidden=false;
+  $("admin-app").hidden=true;
+  $("access-state").hidden=false;
+  $("access-state").textContent="Checking your account permissions…";
+  try{
+   const sessionResult=await withTimeout(supabase.auth.getSession(),12000,"Session check");
+   const session=sessionResult?.data?.session;
+   if(!session){$("access-state").innerHTML='<p>You are not signed in.</p><p class="muted">Sign in through the KINDO Community page, then return here.</p><a class="btn" href="community.html?next=admin-dashboard.html#login">Go to Member Login</a>';return;}
+   const adminResult=await withTimeout(supabase.rpc("is_kindo_admin"),12000,"Administrator permission check");
+   if(adminResult.error)throw adminResult.error;
+   if(adminResult.data!==true){$("access-state").innerHTML='<p class="error">Access denied.</p><p class="muted">This account does not have administrator permissions.</p><a href="community.html">Return to Community</a>';return;}
+   const aalResult=await withTimeout(supabase.auth.mfa.getAuthenticatorAssuranceLevel(),12000,"MFA security check");
+   if(aalResult.error)throw aalResult.error;
+   if(aalResult.data?.nextLevel==="aal2"&&aalResult.data?.currentLevel!=="aal2"){await showAdminMfaChallenge();return;}
+   $("access-state").hidden=true;$("admin-app").hidden=false;
+   await loadMfaStatus();
+   await loadData();
+   await loadPendingComments();
+   await loadPendingActivities();
+   await loadCommentReports();
+   await loadPendingEdits();
+  }catch(error){
+   $("admin-app").hidden=true;
+   $("access-state").hidden=false;
+   $("access-state").innerHTML='<p class="error">Administrator access could not be verified.</p><p class="muted"></p><button class="btn secondary" id="retry-admin-check" type="button">Try Again</button>';
+   $("access-state").querySelector(".muted").textContent=error?.message||"A network or authentication error occurred. Access remains blocked.";
+   $("retry-admin-check").addEventListener("click",()=>start());
+  }finally{startupInProgress=false;}
  }
  $("mfa-begin").addEventListener("click",beginMfaSetup);
  $("mfa-verify").addEventListener("click",verifyMfaSetup);
@@ -386,7 +407,7 @@ async function loadMemberStats(){
  $("refresh-edits").addEventListener("click",loadPendingEdits);
  $("refresh-reports").addEventListener("click",loadCommentReports);
  $("signout").addEventListener("click",async()=>{const {error}=await supabase.auth.signOut();if(error)say(error.message,true);else location.href="community.html";});
- supabase.auth.onAuthStateChange(()=>{start();});
+ supabase.auth.onAuthStateChange((event)=>{if(event==="SIGNED_IN"||event==="SIGNED_OUT"){setTimeout(()=>start(),0);}});
  start();
 })();
 </script>
