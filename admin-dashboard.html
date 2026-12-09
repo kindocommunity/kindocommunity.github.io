@@ -72,6 +72,14 @@
 <section class="panel"><div class="heading"><h2>Pending Comment Reviews</h2><button class="btn secondary" id="refresh-comments" type="button">Refresh Comments</button></div><p class="muted">Member comments and replies stay private until approved. Review them here before they appear under public contributions.</p><div id="pending-comments" class="muted">Loading…</div></section>
 <section class="panel"><div class="heading"><h2>Kindness Activity Reviews</h2><button class="btn secondary" id="refresh-activities" type="button">Refresh Activities</button></div><p class="muted">Only approved activities appear on member profiles. Verify the action before approval.</p><div id="pending-activities" class="muted">Loading…</div></section>
 <section class="panel"><div class="heading"><h2>Award a Member Achievement</h2></div><p class="muted">Achievements are awarded only by administrators for verified positive impact.</p><label for="achievement-member">Member username</label><input id="achievement-member" maxlength="24" placeholder="username"><label for="achievement-title">Achievement title</label><input id="achievement-title" maxlength="100" placeholder="e.g. Community Support"><label for="achievement-description">Reason / description</label><input id="achievement-description" maxlength="500" placeholder="Describe the verified contribution"><button class="btn" id="award-achievement" type="button">Award Achievement</button><p id="achievement-message" class="muted" aria-live="polite"></p></section>
+<section class="panel"><div class="heading"><h2>Rewards &amp; Gifts</h2></div><p class="muted">Award a verified member a gift, financial support, educational support or service. Record the real commitment; do not promise a reward that has not been approved or secured.</p>
+<label for="reward-member">Member username</label><input id="reward-member" maxlength="24" placeholder="username">
+<label for="reward-title">Reward title</label><input id="reward-title" maxlength="100" placeholder="e.g. Education Support">
+<label for="reward-description">Reason / details</label><input id="reward-description" maxlength="1000" placeholder="Explain the verified contribution and reward">
+<label for="reward-type">Reward type</label><select id="reward-type"><option value="gift">Gift</option><option value="financial_support">Financial support</option><option value="educational_support">Educational support</option><option value="service">Service</option><option value="other">Other</option></select>
+<div class="field-grid"><div><label for="reward-amount">Amount (optional)</label><input id="reward-amount" type="number" min="0.01" step="0.01" placeholder="Amount"></div><div><label for="reward-currency">Currency</label><select id="reward-currency"><option value="">Not applicable</option><option>USD</option><option>AFN</option><option>EUR</option><option>GBP</option></select></div></div>
+<button class="btn" id="award-reward" type="button">Award Reward</button><p id="reward-message" class="muted" aria-live="polite"></p>
+<hr><div class="heading"><h3>Recent Rewards</h3><button class="btn secondary" id="refresh-rewards" type="button">Refresh</button></div><div id="rewards-admin-list" class="muted">Loading…</div></section>
 <section class="panel"><h2 style="margin:0;color:var(--navy);font-size:18px">Administration boundaries</h2><p class="muted">Normal deletion moves a contribution to the Deleted Contributions archive; it is not physically erased. Archived contributions can be restored. Physical deletion is disabled from this dashboard. Member account listing, suspension and audit history require additional protected database functions.</p><p id="admin-message" class="muted" aria-live="polite"></p></section>
 </div>
 </main>
@@ -287,6 +295,27 @@ async function loadMemberStats(){
   box.replaceChildren();if(!rows?.length){box.textContent="No kindness activities awaiting review.";return;}
   rows.forEach(row=>{const item=document.createElement("article");item.className="post";const h=document.createElement("h3");h.textContent=row.title;const p=document.createElement("p");p.textContent=row.description;const meta=document.createElement("p");meta.className="meta";meta.textContent=row.category+" · "+date(row.created_at)+" · Member ID: "+row.user_id;item.append(h,p,meta);const actions=document.createElement("div");actions.className="actions";for(const [label,status,cls] of [["Approve","approved","btn"],["Reject","rejected","btn danger"]]){const b=document.createElement("button");b.className=cls;b.textContent=label;b.onclick=async()=>{b.disabled=true;const {error}=await supabase.from("kindo_kindness_activities").update({status,reviewed_at:new Date().toISOString(),reviewed_by:(await supabase.auth.getUser()).data.user?.id||null}).eq("id",row.id).eq("status","pending");if(error){say("Activity review failed: "+error.message,true);b.disabled=false;}else{say("Activity review saved.");await loadPendingActivities();}};actions.append(b);}item.append(actions);box.append(item);});
  }
+ 
+ async function awardReward(){
+  const b=$("award-reward");b.disabled=true;
+  const amount=$("reward-amount").value.trim();
+  const currency=$("reward-currency").value||null;
+  const {data,error}=await supabase.rpc("admin_award_kindo_reward",{p_username:$("reward-member").value.trim(),p_title:$("reward-title").value.trim(),p_description:$("reward-description").value.trim(),p_reward_type:$("reward-type").value,p_amount:amount?Number(amount):null,p_currency:amount?currency:null});
+  $("reward-message").textContent=error?"Could not award reward: "+error.message:"Reward recorded successfully.";
+  b.disabled=false;
+  if(!error){$("reward-title").value="";$("reward-description").value="";$("reward-amount").value="";await loadAdminRewards();}
+ }
+ async function loadAdminRewards(){
+  const box=$("rewards-admin-list");if(!box)return;box.textContent="Loading…";
+  const {data,error}=await supabase.from("kindo_member_rewards").select("id,user_id,title,description,reward_type,amount,currency,status,created_at").order("created_at",{ascending:false}).limit(50);
+  if(error){box.textContent="Could not load rewards: "+error.message;return;}
+  box.replaceChildren();if(!data?.length){box.textContent="No rewards have been awarded yet.";return;}
+  for(const r of data){const item=document.createElement("article");item.className="post";const h=document.createElement("h3");h.textContent=r.title;const p=document.createElement("p");p.textContent=r.description;const meta=document.createElement("p");meta.className="meta";meta.textContent=r.reward_type.replaceAll("_"," ")+" · "+(r.amount? r.amount+" "+r.currency+" · ":"")+r.status+" · "+date(r.created_at);item.append(h,p,meta);const actions=document.createElement("div");actions.className="actions";
+   if(r.status==="awarded"){const done=document.createElement("button");done.className="btn";done.textContent="Mark Fulfilled";done.onclick=async()=>{done.disabled=true;const {error}=await supabase.rpc("admin_set_kindo_reward_status",{p_reward_id:r.id,p_status:"fulfilled"});if(error){say("Could not update reward: "+error.message,true);done.disabled=false;}else await loadAdminRewards();};const cancel=document.createElement("button");cancel.className="btn danger";cancel.textContent="Cancel";cancel.onclick=async()=>{if(!confirm("Cancel this reward record?"))return;cancel.disabled=true;const {error}=await supabase.rpc("admin_set_kindo_reward_status",{p_reward_id:r.id,p_status:"cancelled"});if(error){say("Could not cancel reward: "+error.message,true);cancel.disabled=false;}else await loadAdminRewards();};actions.append(done,cancel);}
+   item.append(actions);box.append(item);
+  }
+ }
+
  async function awardAchievement(){
   const b=$("award-achievement");b.disabled=true;
   const username=$("achievement-member").value.trim();
@@ -388,6 +417,7 @@ async function loadMemberStats(){
    await loadPendingActivities();
    await loadCommentReports();
    await loadPendingEdits();
+   await loadAdminRewards();
   }catch(error){
    $("admin-app").hidden=true;
    $("access-state").hidden=false;
@@ -405,6 +435,8 @@ async function loadMemberStats(){
  $("refresh-comments").addEventListener("click",loadPendingComments);
  $("refresh-activities").addEventListener("click",loadPendingActivities);
  $("award-achievement").addEventListener("click",awardAchievement);
+ $("award-reward").addEventListener("click",awardReward);
+ $("refresh-rewards").addEventListener("click",loadAdminRewards);
  $("refresh-edits").addEventListener("click",loadPendingEdits);
  $("refresh-reports").addEventListener("click",loadCommentReports);
  $("signout").addEventListener("click",async()=>{
