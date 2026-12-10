@@ -162,7 +162,34 @@ async function loadAdminAppeals(){
  const {data,error}=await supabase.from("kindo_member_appeals").select("id,user_id,appeal_text,status,created_at").eq("status","open").order("created_at",{ascending:true}).limit(100);
  if(error){box.textContent="Could not load appeals: "+error.message;return;}box.replaceChildren();
  if(!data?.length){box.textContent="No open appeals.";return;}
- data.forEach(ap=>{const row=document.createElement("article");row.className="post";const p=memberProfilesCache.find(x=>x.user_id===ap.user_id);const h=document.createElement("strong");h.textContent=(p?.display_name||"Member")+" · @"+(p?.username||"unknown");const body=document.createElement("p");body.textContent=ap.appeal_text;const response=document.createElement("textarea");response.rows=2;response.maxLength=2000;response.placeholder="Write your decision and explanation (at least 5 characters)";const actions=document.createElement("div");actions.className="actions";["accepted","declined"].forEach(status=>{const b=document.createElement("button");b.className="btn "+(status==="declined"?"secondary":"");b.textContent=status==="accepted"?"Accept Appeal":"Decline Appeal";b.onclick=async()=>{if(response.value.trim().length<5){say("Write an explanation for the appeal decision.",true);return;}b.disabled=true;const {error}=await supabase.rpc("review_kindo_member_appeal",{p_appeal_id:ap.id,p_status:status,p_response:response.value.trim()});b.disabled=false;if(error){say("Could not review appeal: "+error.message,true);return;}say("Appeal decision sent.");await loadAdminAppeals();await loadAdminAudit();};actions.append(b);});row.append(h,body,response,actions);box.append(row);});
+ const userIds=[...new Set(data.map(ap=>ap.user_id).filter(Boolean))];
+ const [profilesResult,auditResult]=await Promise.all([
+  supabase.from("kindo_member_profiles").select("user_id,username,display_name").in("user_id",userIds),
+  supabase.from("kindo_admin_audit").select("action,reason,created_at,target_user_id").in("target_user_id",userIds).order("created_at",{ascending:false}).limit(200)
+ ]);
+ const profiles=new Map((profilesResult.data||[]).map(p=>[p.user_id,p]));
+ const auditByUser=new Map();
+ (auditResult.data||[]).forEach(a=>{if(!auditByUser.has(a.target_user_id))auditByUser.set(a.target_user_id,[]);auditByUser.get(a.target_user_id).push(a);});
+ data.forEach(ap=>{
+  const row=document.createElement("article");row.className="post";
+  const p=profiles.get(ap.user_id);
+  const h=document.createElement("strong");h.textContent=(p?.display_name||"Member")+" · @"+(p?.username||"profile unavailable");
+  const body=document.createElement("p");body.textContent=ap.appeal_text;
+  const history=auditByUser.get(ap.user_id)||[];
+  const suspension=history.find(a=>/suspend/i.test(a.action||"")&&!/reinstate|lift/i.test(a.action||""));
+  const reasonInfo=document.createElement("p");reasonInfo.className="muted";
+  reasonInfo.textContent=suspension?"Suspension reason: "+(suspension.reason||"No reason recorded")+" · "+date(suspension.created_at):"Suspension reason is not available in the administrator audit log.";
+  const response=document.createElement("textarea");response.rows=2;response.maxLength=2000;response.placeholder="Write your decision and explanation (at least 5 characters)";
+  const actions=document.createElement("div");actions.className="actions";
+  ["accepted","declined"].forEach(status=>{
+   const b=document.createElement("button");b.type="button";b.className="btn "+(status==="declined"?"secondary":"");b.textContent=status==="accepted"?"Accept Appeal":"Decline Appeal";
+   b.onclick=async()=>{if(response.value.trim().length<5){say("Write an explanation for the appeal decision.",true);return;}b.disabled=true;const {error}=await supabase.rpc("review_kindo_member_appeal",{p_appeal_id:ap.id,p_status:status,p_response:response.value.trim()});b.disabled=false;if(error){say("Could not review appeal: "+error.message,true);return;}say("Appeal decision sent.");await loadAdminAppeals();await loadAdminAudit();};
+   actions.append(b);
+  });
+  row.append(h,body,reasonInfo,response,actions);box.append(row);
+ });
+ if(profilesResult.error)say("Member names could not be loaded: "+profilesResult.error.message,true);
+ if(auditResult.error)say("Suspension reasons could not be loaded: "+auditResult.error.message,true);
 }
 async function loadAdminAudit(){
  const box=$("admin-audit-list");const {data,error}=await supabase.from("kindo_admin_audit").select("action,reason,created_at,target_user_id").order("created_at",{ascending:false}).limit(50);
