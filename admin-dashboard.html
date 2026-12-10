@@ -412,15 +412,12 @@ async function loadAdminNotifications(){const box=$("admin-notification-list"),b
    if(aalResult.error)throw aalResult.error;
    if(aalResult.data?.nextLevel==="aal2"&&aalResult.data?.currentLevel!=="aal2"){await showAdminMfaChallenge();return;}
    $("access-state").hidden=true;$("admin-app").hidden=false;
-   await loadMfaStatus();
-   await loadData();
-   await loadAdminNotifications();
-   await loadAdminFollowRequests();
-   await loadPendingComments();
-   await loadPendingActivities();
-   await loadCommentReports();
-   await loadPendingEdits();
-   await loadAdminRewards();
+   const tasks=[["MFA settings",loadMfaStatus],["dashboard data",loadData],["notifications",loadAdminNotifications],["follow requests",loadAdminFollowRequests],["pending comments",loadPendingComments],["pending activities",loadPendingActivities],["comment reports",loadCommentReports],["pending edits",loadPendingEdits],["rewards",loadAdminRewards]];
+   for(const [label,task] of tasks){
+    $("access-state").hidden=false;$("access-state").textContent="Loading "+label+"…";
+    await withTimeout(Promise.resolve().then(task),15000,"Loading "+label);
+   }
+   $("access-state").hidden=true;
   }catch(error){
    $("admin-app").hidden=true;
    $("access-state").hidden=false;
