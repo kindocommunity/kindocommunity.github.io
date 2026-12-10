@@ -109,33 +109,53 @@
   }
 
 let memberProfilesCache=[];
+let selectedMemberProfile=null;
+let memberSearchTimer=null;
 async function loadMemberActions(){
- const box=$("member-action-list");box.textContent="Loading members…";
- const {data:profiles,error}=await supabase.from("kindo_member_profiles").select("user_id,username,display_name,created_at").order("created_at",{ascending:false}).limit(500);
- if(error){box.textContent="Could not load member profiles: "+error.message;return;}
- memberProfilesCache=profiles||[];renderMemberActionList();
+ const box=$("member-action-list");
+ box.textContent="Search for a member by username or display name. No member accounts are listed until you search.";
+ selectedMemberProfile=null;memberProfilesCache=[];
+ $("member-action-search").value="";
  await loadAdminAppeals();await loadAdminAudit();
 }
-function renderMemberActionList(){
- const box=$("member-action-list");box.replaceChildren();
- const q=($("member-action-search").value||"").trim().toLowerCase();
- const rows=memberProfilesCache.filter(p=>!q||[p.username,p.display_name].some(v=>(v||"").toLowerCase().includes(q))).slice(0,100);
- if(!rows.length){box.textContent="No matching member profiles.";return;}
- rows.forEach(p=>{
-  const row=document.createElement("article");row.className="post";
-  const h=document.createElement("strong");h.textContent=(p.display_name||"KINDO Member")+" · @"+(p.username||"no-username");
-  const meta=document.createElement("p");meta.className="muted";meta.textContent="Member ID: "+p.user_id+" · Joined: "+date(p.created_at);
-  const reason=document.createElement("textarea");reason.rows=2;reason.maxLength=2000;reason.placeholder="Write a clear reason (at least 10 characters)";
-  const actions=document.createElement("div");actions.className="actions";
-  const warn=document.createElement("button");warn.className="btn secondary";warn.textContent="Issue Official Warning";
-  warn.onclick=async()=>{if(reason.value.trim().length<10){say("Enter a warning reason of at least 10 characters.",true);return;}warn.disabled=true;const {error}=await supabase.rpc("admin_issue_kindo_warning",{p_username:p.username,p_reason:reason.value.trim()});warn.disabled=false;if(error){say("Could not issue warning: "+error.message,true);return;}say("Official warning sent to @"+p.username+".");reason.value="";};
-  const duration=document.createElement("select");duration.innerHTML='<option value="24">Suspend · 24 hours</option><option value="72">Suspend · 3 days</option><option value="168">Suspend · 7 days</option><option value="720">Suspend · 30 days</option><option value="8760">Suspend · 1 year</option><option value="indefinite">Suspend · Indefinitely</option>';
-  const suspend=document.createElement("button");suspend.className="btn danger";suspend.textContent="Suspend Account";
-  suspend.onclick=async()=>{if(reason.value.trim().length<10){say("A suspension reason of at least 10 characters is required.",true);return;}if(!window.confirm("Suspend @"+p.username+"? This blocks sign-in."))return;suspend.disabled=true;const hours=duration.value==="indefinite"?null:Number(duration.value);const {data,error}=await supabase.functions.invoke("admin-member-access",{body:{user_id:p.user_id,action:"suspend",reason:reason.value.trim(),hours}});suspend.disabled=false;if(error||data?.error){say("Could not suspend member: "+(data?.error||error.message),true);return;}say("@"+p.username+" has been suspended.");reason.value="";await loadMemberActions();await loadMemberStats();};
-  const reinstate=document.createElement("button");reinstate.className="btn";reinstate.textContent="Reinstate Account";
-  reinstate.onclick=async()=>{if(!window.confirm("Restore sign-in access for @"+p.username+"?"))return;reinstate.disabled=true;const {data,error}=await supabase.functions.invoke("admin-member-access",{body:{user_id:p.user_id,action:"reinstate",reason:"Account access restored by administrator.",hours:0}});reinstate.disabled=false;if(error||data?.error){say("Could not reinstate member: "+(data?.error||error.message),true);return;}say("@"+p.username+" can sign in again.");await loadMemberActions();await loadMemberStats();};
-  actions.append(warn,duration,suspend,reinstate);row.append(h,meta,reason,actions);box.append(row);
+async function searchMemberProfiles(){
+ const box=$("member-action-list");
+ const q=($("member-action-search").value||"").trim().replace(/[,%()]/g," ");
+ selectedMemberProfile=null;
+ if(q.length<2){box.textContent="Enter at least 2 characters to search for a member.";return;}
+ box.textContent="Searching members…";
+ const pattern="%"+q+"%";
+ const {data,error}=await supabase.from("kindo_member_profiles")
+  .select("user_id,username,display_name,created_at")
+  .or("username.ilike."+pattern+",display_name.ilike."+pattern)
+  .order("created_at",{ascending:false}).limit(20);
+ if(error){box.textContent="Could not search members: "+error.message;return;}
+ memberProfilesCache=data||[];box.replaceChildren();
+ if(!memberProfilesCache.length){box.textContent="No matching member profiles.";return;}
+ const intro=document.createElement("p");intro.className="muted";intro.textContent=memberProfilesCache.length+" matching member(s). Select one member to manage their account.";box.append(intro);
+ memberProfilesCache.forEach(p=>{
+  const b=document.createElement("button");b.type="button";b.className="btn secondary";b.style.display="block";b.style.width="100%";b.style.textAlign="left";b.style.margin="6px 0";
+  b.textContent=(p.display_name||"KINDO Member")+" · @"+(p.username||"no-username");
+  b.onclick=()=>selectMemberForAction(p);box.append(b);
  });
+}
+function selectMemberForAction(p){
+ selectedMemberProfile=p;
+ const box=$("member-action-list");box.replaceChildren();
+ const row=document.createElement("article");row.className="post";
+ const h=document.createElement("strong");h.textContent=(p.display_name||"KINDO Member")+" · @"+(p.username||"no-username");
+ const meta=document.createElement("p");meta.className="muted";meta.textContent="Member ID: "+p.user_id+" · Joined: "+date(p.created_at);
+ const reason=document.createElement("textarea");reason.rows=2;reason.maxLength=2000;reason.placeholder="Write a clear reason (at least 10 characters)";
+ const duration=document.createElement("select");duration.innerHTML='<option value="24">Suspend · 24 hours</option><option value="72">Suspend · 3 days</option><option value="168">Suspend · 7 days</option><option value="720">Suspend · 30 days</option><option value="8760">Suspend · 1 year</option><option value="indefinite">Suspend · Indefinitely</option>';
+ const actions=document.createElement("div");actions.className="actions";
+ const warn=document.createElement("button");warn.className="btn secondary";warn.textContent="Issue Official Warning";
+ warn.onclick=async()=>{if(reason.value.trim().length<10){say("Enter a warning reason of at least 10 characters.",true);return;}warn.disabled=true;const {error}=await supabase.rpc("admin_issue_kindo_warning",{p_username:p.username,p_reason:reason.value.trim()});warn.disabled=false;if(error){say("Could not issue warning: "+error.message,true);return;}say("Official warning sent to @"+p.username+".");reason.value="";await loadAdminAudit();};
+ const suspend=document.createElement("button");suspend.className="btn danger";suspend.textContent="Suspend Account";
+ suspend.onclick=async()=>{if(reason.value.trim().length<10){say("A suspension reason of at least 10 characters is required.",true);return;}if(!window.confirm("Suspend @"+p.username+"? This blocks sign-in."))return;suspend.disabled=true;const hours=duration.value==="indefinite"?null:Number(duration.value);const {data,error}=await supabase.functions.invoke("admin-member-access",{body:{user_id:p.user_id,action:"suspend",reason:reason.value.trim(),hours}});suspend.disabled=false;if(error||data?.error){say("Could not suspend member: "+(data?.error||error.message),true);return;}say("@"+p.username+" has been suspended.");reason.value="";await loadAdminAudit();await loadMemberStats();};
+ const reinstate=document.createElement("button");reinstate.className="btn";reinstate.textContent="Reinstate Account";
+ reinstate.onclick=async()=>{if(!window.confirm("Restore sign-in access for @"+p.username+"?"))return;reinstate.disabled=true;const {data,error}=await supabase.functions.invoke("admin-member-access",{body:{user_id:p.user_id,action:"reinstate",reason:"Account access restored by administrator.",hours:0}});reinstate.disabled=false;if(error||data?.error){say("Could not reinstate member: "+(data?.error||error.message),true);return;}say("@"+p.username+" can sign in again.");await loadAdminAudit();await loadMemberStats();};
+ const back=document.createElement("button");back.className="btn secondary";back.textContent="Choose another member";back.onclick=searchMemberProfiles;
+ actions.append(warn,duration,suspend,reinstate,back);row.append(h,meta,reason,actions);box.append(row);
 }
 async function loadAdminAppeals(){
  const box=$("admin-appeals-list");box.textContent="Loading appeals…";
@@ -488,7 +508,7 @@ async function loadData(){
   $("refresh").addEventListener("click",loadData);$("refresh-follow-requests").addEventListener("click",loadAdminFollowRequests);
  $("refresh-members").addEventListener("click",loadMemberStats);
  $("refresh-member-actions").addEventListener("click",loadMemberActions);
- $("member-action-search").addEventListener("input",renderMemberActionList);
+ $("member-action-search").addEventListener("input",()=>{clearTimeout(memberSearchTimer);memberSearchTimer=setTimeout(searchMemberProfiles,250);});
  $("refresh-comments").addEventListener("click",loadPendingComments);
  $("refresh-activities").addEventListener("click",loadPendingActivities);
  $("award-achievement").addEventListener("click",awardAchievement);
