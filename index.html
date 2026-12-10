@@ -1598,10 +1598,8 @@ footer p + p { margin-top: 6px; }
 
   async function renderSession() {
     const { data: { session } } = await supabase.auth.getSession();
-    if (session && (session.user.email || "").trim().toLowerCase() === "kindo.community@gmail.com") {
-      window.location.replace("admin-dashboard.html");
-      return;
-    }
+    // Keep public pages accessible to administrators too.
+    // Admin routing happens only after an explicit dashboard/login action.
     const signedIn = !!session;
     const account = $("kindo-account-panel");
     const login = $("kindo-login-panel");
