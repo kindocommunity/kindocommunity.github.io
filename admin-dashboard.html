@@ -11,7 +11,7 @@
 </style>
 </head>
 <body>
-<header class="top"><div class="wrap bar"><a class="brand" href="index.html">KINDO · ADMIN</a><nav><a href="community.html?refresh=20261209c">Community</a><a href="organization.html">KINDO Organization Profile</a><a href="https://kindocommunity.github.io/member-dashboard.html" onclick="window.location.assign(this.href);return false;">Member Dashboard</a><a class="notification-link" href="#admin-notifications" aria-label="Go to notifications">🔔 Notifications <span class="notification-count" id="header-notification-count">0</span></a><button class="btn secondary" id="signout" type="button">Sign Out</button></nav></div></header>
+<header class="top"><div class="wrap bar"><a class="brand" href="index.html">KINDO · ADMIN</a><nav><a href="community.html?refresh=20261209c">Community</a><a href="organization.html">KINDO Organization Profile</a><a href="https://kindocommunity.github.io/member-dashboard.html" onclick="window.location.assign(this.href);return false;">Member Dashboard</a><a class="notification-link" id="admin-notifications-link" href="#admin-notifications" aria-label="Go to notifications">🔔 Notifications <span class="notification-count" id="header-notification-count">0</span></a><button class="btn secondary" id="signout" type="button">Sign Out</button></nav></div></header>
 <main class="wrap">
 <section class="hero"><small>PRIVATE CONTROL CENTER</small><h1>Administrator Dashboard</h1><p>Review contributions, monitor publishing activity and keep community content accountable.</p></section>
 <div id="access-state" class="panel"><p class="muted">Checking your account permissions…</p></div>
@@ -444,17 +444,26 @@ async function loadAdminNotifications(){const box=$("admin-notification-list"),b
  $("refresh-edits").addEventListener("click",loadPendingEdits);
  $("refresh-reports").addEventListener("click",loadCommentReports);
  $("signout").addEventListener("click",async()=>{
-  const button=$("signout");button.disabled=true;button.textContent="Signing out…";
+  const button=$("signout");
+  if(button.disabled)return;
+  button.disabled=true;button.textContent="Signing out…";
   try{
-   const {error}=await supabase.auth.signOut({scope:"local"});
-   if(error)throw error;
-   location.replace("community.html");
+   const result=await withTimeout(supabase.auth.signOut({scope:"local"}),10000,"Sign out");
+   if(result?.error)throw result.error;
+   button.textContent="Signed out";
+   location.replace(new URL("community.html",location.href).href);
   }catch(error){
    button.disabled=false;button.textContent="Sign Out";
    $("access-state").hidden=false;
-   $("access-state").innerHTML='<p class="error">Sign out failed.</p><p class="muted"></p>';
+   $("access-state").innerHTML='<p class="error">Sign out did not finish.</p><p class="muted"></p>';
    $("access-state").querySelector(".muted").textContent=error?.message||"Please try again.";
   }
+ });
+ $("admin-notifications-link").addEventListener("click",(event)=>{
+  event.preventDefault();
+  const section=$("admin-notifications");
+  section.scrollIntoView({behavior:"smooth",block:"start"});
+  loadAdminNotifications();
  });
  supabase.auth.onAuthStateChange((event)=>{if(event==="SIGNED_IN"){setTimeout(()=>start(),0);}});
  start();
