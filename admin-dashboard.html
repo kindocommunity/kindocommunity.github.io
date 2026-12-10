@@ -414,6 +414,8 @@ async function loadAdminNotifications(){const box=$("admin-notification-list"),b
    $("access-state").hidden=true;$("admin-app").hidden=false;
    await loadMfaStatus();
    await loadData();
+   await loadAdminNotifications();
+   await loadAdminFollowRequests();
    await loadPendingComments();
    await loadPendingActivities();
    await loadCommentReports();
@@ -427,7 +429,8 @@ async function loadAdminNotifications(){const box=$("admin-notification-list"),b
    $("retry-admin-check").addEventListener("click",()=>start());
   }finally{startupInProgress=false;}
  }
- $("mfa-begin").addEventListener("click",beginMfaSetup);\n $("refresh-admin-notifications").addEventListener("click",loadAdminNotifications);
+ $("mfa-begin").addEventListener("click",beginMfaSetup);
+ $("refresh-admin-notifications").addEventListener("click",loadAdminNotifications);
  $("mfa-verify").addEventListener("click",verifyMfaSetup);
  $("mfa-cancel").addEventListener("click",cancelMfaSetup);
  $("publish-admin-question").addEventListener("click",publishAdminQuestion);
