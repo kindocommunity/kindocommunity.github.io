@@ -74,7 +74,7 @@
 <section class="panel"><div class="heading"><h2>Published Contributions</h2></div><div id="published-list" class="muted">Loading…</div></section>
 <section class="panel"><div class="heading"><h2>Rejected Contributions</h2></div><div id="rejected-list" class="muted">Loading…</div></section>
 <section class="panel"><div class="heading"><h2>Unpublished Contributions</h2></div><p class="muted">These contributions are hidden from the public feed but retained. You can publish them again or move them to the deleted archive.</p><div id="unpublished-list" class="muted">Loading…</div></section>
-<section class="panel"><div class="heading"><h2>Deleted Contributions</h2></div><p class="muted">These contributions are kept in a private archive. Restore them to the unpublished section when needed.</p><div id="deleted-list" class="muted">Loading…</div></section>
+<section class="panel"><div class="heading"><h2>Deleted Contributions</h2></div><p class="muted">These contributions are kept in a private archive. Restore them to the unpublished section or permanently delete the contribution and its attached media.</p><div id="deleted-list" class="muted">Loading…</div></section>
 <section class="panel"><div class="heading"><h2>Comment Reports</h2><button class="btn secondary" id="refresh-reports" type="button">Refresh Reports</button></div><p class="muted">Review member reports about comments and replies. Reports are private and visible only to administrators.</p><div id="comment-reports" class="muted">Loading…</div></section>
 <section class="panel"><div class="heading"><h2>Pending Edit Reviews</h2><button class="btn secondary" id="refresh-edits" type="button">Refresh Edits</button></div><p class="muted">Review member changes before replacing published contributions. The current public version remains visible until approval.</p><div id="pending-edits" class="muted">Loading…</div></section>
 <section class="panel"><div class="heading"><h2>Pending Comment Reviews</h2><button class="btn secondary" id="refresh-comments" type="button">Refresh Comments</button></div><p class="muted">Member comments and replies stay private until approved. Review them here before they appear under public contributions.</p><div id="pending-comments" class="muted">Loading…</div></section>
@@ -88,7 +88,7 @@
 <div class="field-grid"><div><label for="reward-amount">Amount (optional)</label><input id="reward-amount" type="number" min="0.01" step="0.01" placeholder="Amount"></div><div><label for="reward-currency">Currency</label><select id="reward-currency"><option value="">Not applicable</option><option>USD</option><option>AFN</option><option>EUR</option><option>GBP</option></select></div></div>
 <button class="btn" id="award-reward" type="button">Award Reward</button><p id="reward-message" class="muted" aria-live="polite"></p>
 <hr><div class="heading"><h3>Recent Rewards</h3><button class="btn secondary" id="refresh-rewards" type="button">Refresh</button></div><div id="rewards-admin-list" class="muted">Loading…</div></section>
-<section class="panel"><h2 style="margin:0;color:var(--navy);font-size:18px">Administration boundaries</h2><p class="muted">Normal deletion moves a contribution to the Deleted Contributions archive; it is not physically erased. Archived contributions can be restored. Physical deletion is disabled from this dashboard. Member account listing, suspension and audit history require additional protected database functions.</p><p id="admin-message" class="muted" aria-live="polite"></p></section>
+<section class="panel"><h2 style="margin:0;color:var(--navy);font-size:18px">Administration boundaries</h2><p class="muted">Permanent deletion is available only for archived contributions. It removes attached files from the kindo-media bucket first, then calls a protected administrator database function to erase the contribution and media records.</p><p id="admin-message" class="muted" aria-live="polite"></p></section>
 </div>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -219,7 +219,8 @@ function makePost(post,status){
    actions.append(publish,archive);
   }else if(status==="deleted"){
    const restore=document.createElement("button");restore.className="btn secondary";restore.textContent="Restore to Unpublished";restore.onclick=()=>changeStatus(post,"unpublished",restore);
-   actions.append(restore);
+   const purge=document.createElement("button");purge.className="btn danger";purge.textContent="Permanently Delete";purge.onclick=()=>permanentlyDeletePost(post,purge);
+   actions.append(restore,purge);
   }else{
    const restore=document.createElement("button");restore.className="btn secondary";restore.textContent="Return to review";restore.onclick=()=>changeStatus(post,"pending",restore);
    actions.append(restore);
@@ -230,6 +231,23 @@ function makePost(post,status){
   const box=$(id);box.replaceChildren();
   if(!rows.length){const p=document.createElement("p");p.className="empty";p.textContent="No "+status+" contributions.";box.append(p);return;}
   rows.forEach(p=>box.append(makePost(p,status)));
+ }
+ async function permanentlyDeletePost(post,button){
+  const confirmed=window.confirm("Permanently delete this archived contribution and all its attached photos/videos? This cannot be undone.");
+  if(!confirmed)return;
+  button.disabled=true;
+  say("Checking attached media before permanent deletion…");
+  const {data:media,error:mediaError}=await supabase.from("kindo_post_media").select("storage_path").eq("post_id",post.id);
+  if(mediaError){say("Could not list attached media. Nothing was deleted: "+mediaError.message,true);button.disabled=false;return;}
+  const paths=[...new Set((media||[]).map(x=>x.storage_path).filter(Boolean))];
+  if(paths.length){
+   const {error:storageError}=await supabase.storage.from("kindo-media").remove(paths);
+   if(storageError){say("Media files could not be deleted. The database record was kept: "+storageError.message,true);button.disabled=false;return;}
+  }
+  const {data,error}=await supabase.rpc("admin_permanently_delete_kindo_post",{p_post_id:post.id});
+  if(error){say("Media removal was attempted, but the database record could not be deleted. You can retry: "+error.message,true);button.disabled=false;return;}
+  say("Contribution and its attached media have been permanently deleted.");
+  await loadData();
  }
  async function changeStatus(post,status,button){
   const promptText=status==="published"?"Publish this contribution?":status==="rejected"?"Reject this contribution?":status==="unpublished"?(post.status==="deleted"?"Restore this contribution to the unpublished archive?":"Unpublish this contribution? It will be hidden from the public feed."):"Move this contribution to the deleted archive? It will be retained and can be restored.";
