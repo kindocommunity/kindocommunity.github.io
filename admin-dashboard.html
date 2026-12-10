@@ -414,10 +414,11 @@ async function loadAdminNotifications(){const box=$("admin-notification-list"),b
    $("access-state").hidden=true;$("admin-app").hidden=false;
    const tasks=[["MFA settings",loadMfaStatus],["dashboard data",loadData],["notifications",loadAdminNotifications],["follow requests",loadAdminFollowRequests],["pending comments",loadPendingComments],["pending activities",loadPendingActivities],["comment reports",loadCommentReports],["pending edits",loadPendingEdits],["rewards",loadAdminRewards]];
    for(const [label,task] of tasks){
-    $("access-state").hidden=false;$("access-state").textContent="Loading "+label+"…";
-    await withTimeout(Promise.resolve().then(task),15000,"Loading "+label);
+    withTimeout(Promise.resolve().then(task),15000,"Loading "+label).catch(error=>{
+     console.error("KINDO admin section failed:",label,error);
+     say(label+" could not finish loading. Use its Refresh button to try again.",true);
+    });
    }
-   $("access-state").hidden=true;
   }catch(error){
    $("admin-app").hidden=true;
    $("access-state").hidden=false;
