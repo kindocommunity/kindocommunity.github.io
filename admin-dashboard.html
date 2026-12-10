@@ -400,14 +400,16 @@ async function loadAdminNotifications(){const box=$("admin-notification-list"),b
   $("signout").hidden=false;
   $("admin-app").hidden=true;
   $("access-state").hidden=false;
-  $("access-state").textContent="Checking your account permissions…";
+  $("access-state").textContent="Checking saved login session…";
   try{
    const sessionResult=await withTimeout(supabase.auth.getSession(),12000,"Session check");
    const session=sessionResult?.data?.session;
    if(!session){$("access-state").innerHTML='<p>You are not signed in.</p><p class="muted">Sign in through the KINDO Community page, then return here.</p><a class="btn" href="community.html?next=admin-dashboard.html#login">Go to Member Login</a>';return;}
+   $("access-state").textContent="Verifying administrator permissions…";
    const adminResult=await withTimeout(supabase.rpc("is_kindo_admin"),12000,"Administrator permission check");
    if(adminResult.error)throw adminResult.error;
    if(adminResult.data!==true){$("access-state").innerHTML='<p class="error">Access denied.</p><p class="muted">This account does not have administrator permissions.</p><a href="community.html">Return to Community</a>';return;}
+   $("access-state").textContent="Checking two-step security…";
    const aalResult=await withTimeout(supabase.auth.mfa.getAuthenticatorAssuranceLevel(),12000,"MFA security check");
    if(aalResult.error)throw aalResult.error;
    if(aalResult.data?.nextLevel==="aal2"&&aalResult.data?.currentLevel!=="aal2"){await showAdminMfaChallenge();return;}
@@ -454,7 +456,7 @@ async function loadAdminNotifications(){const box=$("admin-notification-list"),b
    $("access-state").querySelector(".muted").textContent=error?.message||"Please try again.";
   }
  });
- supabase.auth.onAuthStateChange((event)=>{if(event==="SIGNED_IN"||event==="SIGNED_OUT"){setTimeout(()=>start(),0);}});
+ supabase.auth.onAuthStateChange((event)=>{if(event==="SIGNED_IN"){setTimeout(()=>start(),0);}});
  start();
 })();
 </script>
